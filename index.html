@@ -1,0 +1,3177 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SocialHub — Gestión de Redes Sociales con IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   DESIGN TOKENS — DARK & LIGHT MODE
+═══════════════════════════════════════════════════════════════ */
+:root {
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --accent: #6C63FF;
+  --accent-2: #A78BFA;
+  --accent-3: #EC4899;
+  --accent-glow: rgba(108,99,255,0.18);
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --transition: all 0.2s cubic-bezier(.4,0,.2,1);
+}
+
+[data-theme="dark"] {
+  --bg-base:    #080810;
+  --bg-surface: #0f0f1a;
+  --bg-card:    #13131f;
+  --bg-card-2:  #1a1a28;
+  --bg-input:   #0c0c18;
+  --border:     #1e1e30;
+  --border-2:   #252535;
+  --text-primary:   #f0f0fa;
+  --text-secondary: #8b8baa;
+  --text-muted:     #3f3f5f;
+  --sidebar-bg:     #0c0c18;
+  --modal-overlay:  rgba(0,0,0,0.75);
+  --shadow-card:    0 4px 24px rgba(0,0,0,0.4);
+  --shadow-modal:   0 20px 60px rgba(0,0,0,0.7);
+}
+
+[data-theme="light"] {
+  --bg-base:    #f4f4f8;
+  --bg-surface: #ffffff;
+  --bg-card:    #ffffff;
+  --bg-card-2:  #f8f8fc;
+  --bg-input:   #f0f0f6;
+  --border:     #e2e2ec;
+  --border-2:   #d0d0e0;
+  --text-primary:   #18182a;
+  --text-secondary: #5a5a7a;
+  --text-muted:     #b0b0c8;
+  --sidebar-bg:     #ffffff;
+  --modal-overlay:  rgba(0,0,0,0.4);
+  --shadow-card:    0 2px 16px rgba(0,0,0,0.08);
+  --shadow-modal:   0 20px 60px rgba(0,0,0,0.2);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════════════════ */
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  height: 100%;
+  overflow: hidden;
+  transition: background 0.3s ease, color 0.3s ease;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+a { color: inherit; text-decoration: none; }
+button { font-family: var(--font-body); cursor: pointer; }
+input, textarea, select { font-family: var(--font-body); }
+input:focus, textarea:focus, select:focus { outline: none; }
+textarea { resize: none; }
+
+/* ═══════════════════════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════════════════════ */
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 230px;
+  flex-shrink: 0;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+  overflow: hidden;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-icon {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-3));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(108,99,255,0.4);
+}
+
+.logo-text { font-family: var(--font-display); font-weight: 800; font-size: 16px; color: var(--text-primary); }
+.logo-sub  { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+.sidebar-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+
+.nav-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 10px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 2px;
+  transition: var(--transition);
+  text-align: left;
+}
+.nav-item:hover { background: var(--bg-card-2); color: var(--text-primary); }
+.nav-item.active {
+  background: var(--accent-glow);
+  border-color: rgba(108,99,255,0.25);
+  color: var(--accent-2);
+  font-weight: 600;
+}
+.nav-item .nav-badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 20px;
+}
+
+.sidebar-footer { padding: 12px 10px; border-top: 1px solid var(--border); }
+
+.ai-badge {
+  background: linear-gradient(135deg, rgba(108,99,255,0.12), rgba(167,139,250,0.08));
+  border: 1px solid rgba(108,99,255,0.25);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+.ai-badge-title { font-size: 11px; color: var(--accent-2); font-weight: 700; margin-bottom: 2px; }
+.ai-badge-sub   { font-size: 10px; color: var(--text-muted); }
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-base);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  flex-shrink: 0;
+  gap: 16px;
+}
+
+.topbar-left h1 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.topbar-left p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+/* ── THEME TOGGLE ── */
+.theme-toggle {
+  width: 52px; height: 28px;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  position: relative;
+  cursor: pointer;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.theme-toggle-knob {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+}
+[data-theme="light"] .theme-toggle-knob { transform: translateX(24px); }
+
+.content { flex: 1; overflow-y: auto; padding: 24px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   COMPONENTS
+═══════════════════════════════════════════════════════════════ */
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  color: white;
+  box-shadow: 0 4px 12px rgba(108,99,255,0.3);
+}
+.btn-primary:hover { opacity: 0.88; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(108,99,255,0.4); }
+.btn-secondary {
+  background: var(--bg-card);
+  border-color: var(--border-2);
+  color: var(--text-secondary);
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--text-primary); }
+.btn-danger { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.25); color: var(--danger); }
+.btn-danger:hover { background: rgba(239,68,68,0.2); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-icon { width: 34px; height: 34px; padding: 0; justify-content: center; }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: var(--transition);
+  box-shadow: var(--shadow-card);
+}
+.card:hover { border-color: var(--border-2); }
+.card-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.15); }
+
+/* ── INPUTS ── */
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12px; color: var(--text-secondary); font-weight: 500; margin-bottom: 5px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  color: var(--text-primary);
+  font-size: 13px;
+  transition: var(--transition);
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+}
+.form-textarea { min-height: 120px; line-height: 1.6; }
+.form-input::placeholder, .form-textarea::placeholder { color: var(--text-muted); }
+
+/* ── GRID ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid;
+}
+.badge-accent  { background: rgba(108,99,255,0.12); color: var(--accent-2); border-color: rgba(108,99,255,0.25); }
+.badge-success { background: rgba(34,197,94,0.1);   color: var(--success);  border-color: rgba(34,197,94,0.25); }
+.badge-warning { background: rgba(245,158,11,0.1);  color: var(--warning);  border-color: rgba(245,158,11,0.25); }
+.badge-danger  { background: rgba(239,68,68,0.1);   color: var(--danger);   border-color: rgba(239,68,68,0.2); }
+.badge-muted   { background: var(--bg-card-2); color: var(--text-secondary); border-color: var(--border-2); }
+
+/* ── STAT CARD ── */
+.stat-card { text-align: left; }
+.stat-card .stat-icon { font-size: 20px; margin-bottom: 10px; }
+.stat-card .stat-value { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--text-primary); line-height: 1; }
+.stat-card .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 5px; }
+.stat-card .stat-delta { font-size: 11px; color: var(--success); font-weight: 600; margin-top: 7px; }
+
+/* ── PLATFORM PILL ── */
+.platform-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.platform-pill.active { transform: scale(1.03); }
+
+/* ── PLATFORM CONNECTION CARD ── */
+.connect-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  transition: var(--transition);
+}
+.connect-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.connect-status { display: flex; align-items: center; gap: 5px; font-size: 12px; margin-top: 3px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot-green  { background: var(--success); box-shadow: 0 0 6px rgba(34,197,94,0.5); }
+.dot-red    { background: var(--danger); }
+.dot-orange { background: var(--warning); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: var(--modal-overlay);
+  z-index: 900;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(5px);
+  animation: fadeIn 0.2s ease;
+}
+.modal {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  width: 460px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-modal);
+  animation: slideUp 0.25s cubic-bezier(.4,0,.2,1);
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.modal-title  { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  top: 18px; right: 18px;
+  z-index: 9999;
+  background: var(--bg-card);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-lg);
+  padding: 13px 18px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 340px;
+  box-shadow: var(--shadow-modal);
+  animation: slideLeft 0.3s cubic-bezier(.4,0,.2,1);
+}
+.toast.success { border-left: 3px solid var(--success); }
+.toast.error   { border-left: 3px solid var(--danger); }
+.toast.info    { border-left: 3px solid var(--accent); }
+
+/* ── ANALYTICS BAR ── */
+.bar-wrap { display: flex; align-items: flex-end; gap: 8px; height: 130px; padding-top: 10px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bar-fill { width: 100%; border-radius: 5px 5px 0 0; transition: height 0.6s cubic-bezier(.4,0,.2,1); }
+.bar-label { font-size: 10px; color: var(--text-muted); }
+
+/* ── DIVIDER ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* ── LOADING SPINNER ── */
+.spin { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 48px 24px; text-align: center; color: var(--text-muted);
+  gap: 10px;
+}
+.empty-state .empty-icon { font-size: 36px; opacity: 0.5; }
+.empty-state p { font-size: 13px; max-width: 240px; }
+
+/* ── POST CARD ── */
+.post-card {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.post-card:last-child { border-bottom: none; }
+.post-platforms { display: flex; gap: 5px; flex-shrink: 0; }
+.post-platform-icon {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform:none; } }
+@keyframes slideLeft { from { opacity:0; transform: translateX(16px); } to { opacity:1; transform:none; } }
+.fade-in { animation: fadeIn 0.3s ease; }
+
+/* ── AI PANEL ── */
+.ai-panel {
+  background: linear-gradient(135deg, rgba(108,99,255,0.06), rgba(167,139,250,0.03));
+  border: 1px solid rgba(108,99,255,0.22);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.ai-panel::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(108,99,255,0.12), transparent 70%);
+  pointer-events: none;
+}
+.ai-gradient-text {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.ai-suggestion {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 10px;
+  transition: var(--transition);
+}
+.ai-suggestion:hover { border-color: var(--accent); }
+
+/* ── DASHED ADD ── */
+.add-dashed {
+  border: 2px dashed var(--border-2);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 10px;
+  min-height: 160px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-family: var(--font-body);
+  transition: var(--transition);
+  width: 100%;
+}
+.add-dashed:hover { border-color: var(--accent); color: var(--accent); }
+.add-dashed .add-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--accent-glow);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+
+/* ── SCROLLABLE CONTENT VIEW ── */
+.view { display: none; }
+.view.active { display: block; animation: fadeIn 0.2s ease; }
+
+/* ── OAUTH CONNECT FLOW ── */
+.oauth-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-2);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: var(--font-body);
+  margin-bottom: 10px;
+}
+.oauth-btn:hover { border-color: var(--accent); transform: translateX(3px); }
+.oauth-btn.connected { border-color: rgba(34,197,94,0.35); background: rgba(34,197,94,0.05); }
+.oauth-btn .oauth-icon { font-size: 20px; width: 32px; text-align: center; }
+.oauth-btn .oauth-status { margin-left: auto; }
+
+/* ── INLINE FLEX GAP ── */
+.flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.justify-between { justify-content: space-between; }
+.gap-4 { gap: 4px; }
+.gap-6 { gap: 6px; }
+.gap-8 { gap: 8px; }
+.gap-10 { gap: 10px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.mb-4  { margin-bottom: 4px; }
+.mb-8  { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.mb-24 { margin-bottom: 24px; }
+.mt-auto { margin-top: auto; }
+.ml-auto { margin-left: auto; }
+.w-full { width: 100%; }
+.text-sm { font-size: 12px; }
+.text-muted { color: var(--text-muted); }
+.text-secondary { color: var(--text-secondary); }
+.text-accent { color: var(--accent-2); }
+.text-success { color: var(--success); }
+.font-display { font-family: var(--font-display); font-weight: 700; }
+
+/* ── TWO-COLUMN EDITOR LAYOUT ── */
+.editor-grid { display: grid; grid-template-columns: 1fr 370px; gap: 20px; }
+@media (max-width: 1100px) { .editor-grid { grid-template-columns: 1fr; } }
+
+/* ── CALENDAR VIEW ── */
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; margin-top: 12px; }
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background: var(--bg-card-2);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  font-size: 12px;
+  position: relative;
+  cursor: default;
+}
+.cal-day.has-post { background: rgba(108,99,255,0.12); border: 1px solid rgba(108,99,255,0.25); cursor: pointer; }
+.cal-day.today { border: 2px solid var(--accent); }
+.cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); position: absolute; bottom: 6px; }
+
+/* ── CHART ── */
+.mini-chart { height: 70px; display: flex; align-items: flex-end; gap: 6px; }
+.mini-bar { flex: 1; border-radius: 4px 4px 0 0; transition: height 0.5s ease; min-width: 12px; }
+
+/* ── PROFILE AVATAR ── */
+.avatar {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* ── SEPARATOR SETTINGS ── */
+.settings-section { margin-bottom: 28px; }
+.settings-section-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── INSPIRATION INSPIRATION ── */
+.insp-card { position: relative; overflow: hidden; }
+.insp-card::before {
+  content: '⭐';
+  position: absolute; top: 12px; right: 12px;
+  font-size: 14px; opacity: 0.5;
+}
+
+/* ── AI TABS (Generar / Revisar) ── */
+.ai-tabs { display:flex; gap:4px; margin-bottom:14px; background:var(--bg-input); border-radius:var(--radius-md); padding:3px; }
+.ai-tab {
+  flex:1; padding:7px 10px; border:none; border-radius:8px;
+  font-size:12px; font-weight:600; cursor:pointer;
+  font-family:var(--font-body); transition:var(--transition);
+  background:transparent; color:var(--text-muted);
+}
+.ai-tab.active { background:var(--bg-card); color:var(--text-primary); box-shadow:0 1px 6px rgba(0,0,0,0.2); }
+
+/* ── EDITOR TOOLBAR ── */
+.editor-toolbar {
+  display:flex; flex-wrap:wrap; gap:6px;
+  padding:10px 12px;
+  background:var(--bg-card-2);
+  border-top:1px solid var(--border);
+  border-radius:0 0 var(--radius-md) var(--radius-md);
+}
+.tool-btn {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 11px; border-radius:6px;
+  font-size:11px; font-weight:600;
+  border:1px solid var(--border-2);
+  background:var(--bg-card); color:var(--text-secondary);
+  cursor:pointer; font-family:var(--font-body);
+  transition:var(--transition);
+  white-space:nowrap;
+}
+.tool-btn:hover { border-color:var(--accent); color:var(--accent-2); background:var(--accent-glow); }
+.tool-btn:disabled { opacity:0.4; pointer-events:none; }
+.tool-btn.loading { opacity:0.6; pointer-events:none; }
+
+/* ── REVIEW PANEL ── */
+.review-panel { animation: fadeIn 0.25s ease; }
+.review-score-ring {
+  width:80px; height:80px; flex-shrink:0;
+  border-radius:50%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:800;
+  border:3px solid;
+  position:relative;
+}
+.review-metric {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 0; border-bottom:1px solid var(--border);
+}
+.review-metric:last-child { border-bottom:none; }
+.review-bar-bg { flex:1; height:5px; background:var(--border-2); border-radius:99px; margin:0 10px; overflow:hidden; }
+.review-bar-fill { height:100%; border-radius:99px; transition:width 0.6s cubic-bezier(.4,0,.2,1); }
+.diff-added   { background:rgba(34,197,94,0.12); color:var(--success); border-radius:3px; padding:0 2px; }
+.diff-removed { background:rgba(239,68,68,0.12); color:var(--danger);  border-radius:3px; padding:0 2px; text-decoration:line-through; }
+.correction-block {
+  background:var(--bg-card-2); border:1px solid var(--border);
+  border-radius:var(--radius-md); padding:14px; margin-bottom:10px;
+}
+.correction-block.highlighted { border-color:rgba(34,197,94,0.4); background:rgba(34,197,94,0.04); }
+
+/* ── SOCIAL LISTENING ── */
+.listen-topic-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:18px 20px;
+  transition:var(--transition); cursor:pointer;
+  position:relative; overflow:hidden;
+}
+.listen-topic-card:hover { border-color:var(--border-2); transform:translateY(-1px); }
+.listen-topic-card.active-scan { border-color:rgba(108,99,255,0.4); background:rgba(108,99,255,0.03); }
+.listen-pulse {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:11px; font-weight:600; color:var(--success);
+}
+.listen-pulse::before {
+  content:''; width:7px; height:7px; border-radius:50%;
+  background:var(--success); box-shadow:0 0 0 0 rgba(34,197,94,0.5);
+  animation:sonar 1.8s infinite;
+}
+@keyframes sonar {
+  0%   { box-shadow:0 0 0 0 rgba(34,197,94,0.5); }
+  70%  { box-shadow:0 0 0 7px rgba(34,197,94,0); }
+  100% { box-shadow:0 0 0 0 rgba(34,197,94,0); }
+}
+.sentiment-bar { height:8px; border-radius:99px; overflow:hidden; display:flex; gap:2px; }
+.sentiment-pos { background:var(--success); border-radius:99px 0 0 99px; transition:width 0.6s ease; }
+.sentiment-neu { background:var(--warning); transition:width 0.6s ease; }
+.sentiment-neg { background:var(--danger); border-radius:0 99px 99px 0; transition:width 0.6s ease; }
+.mention-card {
+  padding:14px 16px; border-bottom:1px solid var(--border);
+  display:flex; align-items:flex-start; gap:12px;
+  transition:background 0.15s;
+}
+.mention-card:hover { background:var(--bg-card-2); }
+.mention-card:last-child { border-bottom:none; }
+.sentiment-pill {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:2px 8px; border-radius:99px; font-size:10px; font-weight:700;
+}
+.sp-pos { background:rgba(34,197,94,0.12);  color:var(--success); }
+.sp-neu { background:rgba(245,158,11,0.12); color:var(--warning); }
+.sp-neg { background:rgba(239,68,68,0.12);  color:var(--danger); }
+.keyword-chip {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 10px; border-radius:999px; font-size:12px; font-weight:500;
+  background:var(--bg-card-2); border:1px solid var(--border-2); color:var(--text-secondary);
+  cursor:default;
+}
+.keyword-chip .chip-remove {
+  cursor:pointer; color:var(--text-muted); font-size:14px; line-height:1;
+  transition:color 0.15s;
+}
+.keyword-chip .chip-remove:hover { color:var(--danger); }
+.trending-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 0; border-bottom:1px solid var(--border);
+}
+.trending-item:last-child { border-bottom:none; }
+.trending-rank { font-family:var(--font-display); font-size:18px; font-weight:800; color:var(--text-muted); width:28px; flex-shrink:0; }
+.wave-chart { display:flex; align-items:flex-end; gap:2px; height:36px; }
+.wave-bar { width:6px; border-radius:3px 3px 0 0; transition:height 0.5s ease; }
+.listen-grid { display:grid; grid-template-columns:300px 1fr; gap:20px; height:calc(100vh - 130px); }
+.listen-sidebar { overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+.listen-main { overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+.topic-form { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px; }
+.volume-sparkline { display:flex; align-items:flex-end; gap:3px; height:40px; }
+.volume-bar { flex:1; border-radius:3px 3px 0 0; min-width:4px; opacity:0.8; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ══════════════════════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">SocialHub</div>
+        <div class="logo-sub">AI-Powered</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Principal</div>
+      <button class="nav-item active" data-view="dashboard">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-view="create">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Crear contenido
+      </button>
+      <button class="nav-item" data-view="schedule">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Programadas
+        <span class="nav-badge" id="scheduled-badge">3</span>
+      </button>
+
+      <div class="nav-section-title" style="margin-top:8px">Análisis</div>
+      <button class="nav-item" data-view="analytics">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+        Analytics
+      </button>
+      <button class="nav-item" data-view="inspiration">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Inspiración
+      </button>
+      <button class="nav-item" data-view="listening">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        Escucha activa
+      </button>
+
+      <div class="nav-section-title" style="margin-top:8px">Gestión</div>
+      <button class="nav-item" data-view="profiles">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Perfiles
+      </button>
+      <button class="nav-item" data-view="connections">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Conexiones OAuth
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Configuración
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="ai-badge">
+        <div class="ai-badge-title">✨ Claude IA Activa</div>
+        <div class="ai-badge-sub">Generando contenido inteligente</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════════════════════
+       MAIN
+  ══════════════════════════════════════════════════════════ -->
+  <main class="main">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Dashboard</h1>
+        <p id="topbar-sub">5 perfiles propios · 4 de inspiración</p>
+      </div>
+      <div class="topbar-right">
+        <!-- Theme toggle -->
+        <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar entre modo oscuro y claro">
+          <div class="theme-toggle-knob" id="theme-knob">☀️</div>
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="showAddProfile()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Añadir perfil
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="navigate('create')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Nueva publicación
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content" id="main-content">
+
+      <!-- ═══════════════════════════ DASHBOARD ═════════════════ -->
+      <div class="view active" id="view-dashboard">
+        <!-- Stats -->
+        <div class="grid-4 mb-24">
+          <div class="card card-hover stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="stat-followers">29.8K</div>
+            <div class="stat-label">Seguidores totales</div>
+            <div class="stat-delta">+8.2% este mes</div>
+          </div>
+          <div class="card card-hover stat-card">
+            <div class="stat-icon">📡</div>
+            <div class="stat-value">188K</div>
+            <div class="stat-label">Alcance mensual</div>
+            <div class="stat-delta">+12.1% vs anterior</div>
+          </div>
+          <div class="card card-hover stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" id="stat-scheduled">3</div>
+            <div class="stat-label">Posts programados</div>
+            <div class="stat-delta">Próximo: mañana</div>
+          </div>
+          <div class="card card-hover stat-card">
+            <div class="stat-icon">💡</div>
+            <div class="stat-value">3.9%</div>
+            <div class="stat-label">Engagement medio</div>
+            <div class="stat-delta">+0.4% esta semana</div>
+          </div>
+        </div>
+
+        <!-- Platform overview -->
+        <div class="grid-2 mb-24" id="platform-overview">
+          <!-- Generado por JS -->
+        </div>
+
+        <!-- Bottom row -->
+        <div class="grid-2">
+          <!-- Upcoming posts -->
+          <div class="card">
+            <div class="flex items-center justify-between mb-16">
+              <span class="font-display" style="font-size:14px">Próximas publicaciones</span>
+              <button onclick="navigate('schedule')" class="btn btn-secondary btn-sm">Ver todas →</button>
+            </div>
+            <div id="upcoming-posts"><!-- JS --></div>
+          </div>
+
+          <!-- Quick actions -->
+          <div class="card">
+            <div class="font-display mb-16" style="font-size:14px">Acciones rápidas</div>
+            <div class="flex flex-col gap-8">
+              <button class="btn btn-secondary w-full" onclick="navigate('create')">
+                ✏️ &nbsp;Crear nueva publicación con IA
+              </button>
+              <button class="btn btn-secondary w-full" onclick="navigate('schedule')">
+                📅 &nbsp;Ver calendario de publicaciones
+              </button>
+              <button class="btn btn-secondary w-full" onclick="navigate('inspiration')">
+                ⭐ &nbsp;Ver feed de inspiración
+              </button>
+              <button class="btn btn-secondary w-full" onclick="navigate('connections')">
+                🔗 &nbsp;Gestionar conexiones OAuth
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ CREATE ════════════════════ -->
+      <div class="view" id="view-create">
+        <div class="editor-grid">
+          <!-- LEFT: Editor -->
+          <div class="flex flex-col gap-16">
+            <!-- Platform selector -->
+            <div class="card">
+              <div class="form-label mb-8">Publicar en:</div>
+              <div id="platform-selector" class="flex" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+              <div id="profile-chips" class="flex" style="flex-wrap:wrap;gap:6px"></div>
+            </div>
+
+            <!-- Content editor -->
+            <div class="card" style="padding:0;overflow:hidden">
+              <div class="flex items-center justify-between" style="padding:14px 16px 10px">
+                <span class="form-label" style="margin:0">Contenido</span>
+                <div class="flex items-center gap-8">
+                  <span class="text-sm text-muted" id="char-count">0 caracteres</span>
+                  <span id="ig-count-tip" class="text-sm" style="display:none"></span>
+                </div>
+              </div>
+              <textarea class="form-textarea w-full" id="post-content"
+                placeholder="Escribe tu publicación aquí, o usa la IA ✨"
+                style="min-height:180px;border-radius:0;border-left:none;border-right:none;border-top:1px solid var(--border)"
+                oninput="updateCharCount()"></textarea>
+              <div class="editor-toolbar">
+                <button class="tool-btn" id="btn-correct" onclick="correctText()">✏️ Corregir texto</button>
+                <button class="tool-btn" id="btn-review" onclick="reviewContent()">🔍 Revisar con IA</button>
+                <button class="tool-btn" id="btn-emojis" onclick="addEmojis()">😊 Añadir emojis</button>
+                <button class="tool-btn" id="btn-shorter" onclick="rewriteText('más corto y directo')">✂️ Acortar</button>
+                <button class="tool-btn" id="btn-hooks" onclick="rewriteText('con un hook más potente en la primera línea')">🎣 Mejorar hook</button>
+                <button class="tool-btn" id="btn-hashtags" onclick="suggestHashtags()">＃ Hashtags IG</button>
+              </div>
+            </div>
+
+            <!-- Media placeholder -->
+            <div class="card">
+              <div class="form-label mb-8">Media (imagen / video)</div>
+              <div style="border:2px dashed var(--border-2);border-radius:var(--radius-md);padding:24px;text-align:center;color:var(--text-muted);cursor:pointer;transition:var(--transition)" onclick="toast('Sube tu imagen al montar el servidor','info')" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border-2)'">
+                <div style="font-size:28px;margin-bottom:8px">🖼️</div>
+                <div style="font-size:13px">Arrastra o haz clic para subir</div>
+                <div class="text-sm text-muted" style="margin-top:4px">JPG, PNG, MP4 · Máx 50MB</div>
+              </div>
+            </div>
+
+            <!-- Schedule & Publish -->
+            <div class="card">
+              <div class="form-label mb-12">Programar o publicar</div>
+              <div class="grid-2 mb-12">
+                <div class="form-group" style="margin:0">
+                  <label class="form-label">Fecha</label>
+                  <input type="date" class="form-input" id="schedule-date" />
+                </div>
+                <div class="form-group" style="margin:0">
+                  <label class="form-label">Hora</label>
+                  <input type="time" class="form-input" id="schedule-time" value="10:00" />
+                </div>
+              </div>
+              <div class="flex gap-10">
+                <button class="btn btn-secondary w-full" onclick="schedulePost()">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  Programar
+                </button>
+                <button class="btn btn-primary w-full" onclick="publishNow()">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  Publicar ahora
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: AI Panel (tabbed) -->
+          <div>
+            <div class="ai-panel">
+              <!-- Tab switcher -->
+              <div class="ai-tabs">
+                <button class="ai-tab active" id="tab-generate" onclick="switchAiTab('generate')">✨ Generar</button>
+                <button class="ai-tab" id="tab-review" onclick="switchAiTab('review')">🔍 Revisar</button>
+                <button class="ai-tab" id="tab-correct" onclick="switchAiTab('correct')">✏️ Corregir</button>
+              </div>
+
+              <!-- API Key (always visible) -->
+              <div class="form-group mb-12">
+                <label class="form-label">API Key Anthropic</label>
+                <input type="password" class="form-input" id="api-key" placeholder="sk-ant-... (se guarda localmente)" />
+                <div class="text-sm text-muted" style="margin-top:4px">O configura ANTHROPIC_API_KEY en el servidor</div>
+              </div>
+
+              <!-- ── TAB: GENERAR ── -->
+              <div id="panel-generate">
+                <div class="grid-2 mb-12">
+                  <div>
+                    <label class="form-label">Tono</label>
+                    <select class="form-select" id="ai-tone">
+                      <option>profesional</option><option>casual</option>
+                      <option>inspirador</option><option>educativo</option>
+                      <option>humorístico</option><option>urgente</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label">Formato</label>
+                    <select class="form-select" id="ai-type">
+                      <option>post</option><option>carrusel</option>
+                      <option>story</option><option>reel</option>
+                      <option>thread</option><option>newsletter</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group mb-12">
+                  <label class="form-label">¿Sobre qué quieres publicar?</label>
+                  <textarea class="form-textarea" id="ai-prompt"
+                    placeholder="Ej: lanzamiento de producto, oferta del 30%, tips de productividad..."
+                    style="min-height:80px"></textarea>
+                </div>
+                <button class="btn btn-primary w-full" id="generate-btn" onclick="generateContent()">
+                  ✨ Generar con Claude
+                </button>
+              </div>
+
+              <!-- ── TAB: REVISAR ── -->
+              <div id="panel-review" style="display:none">
+                <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px">
+                  Analiza el texto del editor y obtén puntuaciones de <strong style="color:var(--text-primary)">claridad, engagement, tono, optimización para Instagram</strong> y recomendaciones concretas.
+                </div>
+                <div class="grid-2 mb-12" style="gap:8px">
+                  <div>
+                    <label class="form-label">Plataforma objetivo</label>
+                    <select class="form-select" id="review-platform">
+                      <option value="instagram">📸 Instagram</option>
+                      <option value="facebook">👤 Facebook</option>
+                      <option value="linkedin">💼 LinkedIn</option>
+                      <option value="x">🐦 X/Twitter</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label">Audiencia</label>
+                    <select class="form-select" id="review-audience">
+                      <option>general</option>
+                      <option>jóvenes 18-25</option>
+                      <option>profesionales</option>
+                      <option>emprendedores</option>
+                      <option>consumidores</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn btn-primary w-full" id="review-btn" onclick="reviewContent()">
+                  🔍 Analizar contenido
+                </button>
+              </div>
+
+              <!-- ── TAB: CORREGIR ── -->
+              <div id="panel-correct" style="display:none">
+                <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px">
+                  Corrige <strong style="color:var(--text-primary)">ortografía, gramática, puntuación y estilo</strong> del texto del editor. Verás el texto corregido con los cambios resaltados.
+                </div>
+                <div class="form-group mb-12">
+                  <label class="form-label">Nivel de corrección</label>
+                  <select class="form-select" id="correction-level">
+                    <option value="lite">Suave — solo errores claros</option>
+                    <option value="standard" selected>Estándar — gramática y estilo</option>
+                    <option value="deep">Profunda — reescritura completa</option>
+                  </select>
+                </div>
+                <div class="form-group mb-12">
+                  <label class="form-label">Idioma</label>
+                  <select class="form-select" id="correction-lang">
+                    <option value="es">Español</option>
+                    <option value="ca">Catalán</option>
+                    <option value="en">Inglés</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary w-full" id="correct-btn" onclick="correctText()">
+                  ✏️ Corregir texto
+                </button>
+              </div>
+            </div><!-- /ai-panel -->
+
+            <!-- Results area -->
+            <div id="ai-results" style="margin-top:14px"></div>
+          </div>
+        </div>
+      </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ SCHEDULE ══════════════════ -->
+      <div class="view" id="view-schedule">
+        <div class="flex items-center justify-between mb-20">
+          <div class="flex gap-10">
+            <div class="card" style="padding:12px 20px;display:inline-flex;align-items:center;gap:10px">
+              <span class="font-display" style="font-size:22px;color:var(--accent)" id="sched-count">3</span>
+              <span class="text-sm text-secondary">Programadas</span>
+            </div>
+            <div class="card" style="padding:12px 20px;display:inline-flex;align-items:center;gap:10px">
+              <span class="font-display" style="font-size:22px;color:var(--success)">28</span>
+              <span class="text-sm text-secondary">Publicadas</span>
+            </div>
+            <div class="card" style="padding:12px 20px;display:inline-flex;align-items:center;gap:10px">
+              <span class="font-display" style="font-size:22px;color:var(--warning)">3</span>
+              <span class="text-sm text-secondary">Borradores</span>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="navigate('create')">+ Nueva publicación</button>
+        </div>
+
+        <div id="scheduled-list" class="card" style="padding:0;overflow:hidden"></div>
+      </div>
+
+      <!-- ═══════════════════════════ ANALYTICS ═════════════════ -->
+      <div class="view" id="view-analytics">
+        <div id="analytics-tabs" class="flex gap-8 mb-24" style="flex-wrap:wrap"></div>
+        <div id="analytics-content"></div>
+      </div>
+
+      <!-- ═══════════════════════════ INSPIRATION ═══════════════ -->
+      <div class="view" id="view-inspiration">
+        <div class="card mb-20" style="background:rgba(108,99,255,0.05);border-color:rgba(108,99,255,0.15)">
+          <div class="flex items-center gap-10" style="color:var(--text-secondary);font-size:13px">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Monitoriza perfiles de referencia para inspirarte en su estrategia. Sus publicaciones y métricas aparecerán aquí.
+          </div>
+        </div>
+        <div id="inspiration-grid" class="grid-3"></div>
+      </div>
+
+      <!-- ═══════════════════════════ PROFILES ══════════════════ -->
+      <div class="view" id="view-profiles">
+        <div id="profiles-grid" class="grid-3"></div>
+      </div>
+
+      <!-- ═══════════════════════════ CONNECTIONS ═══════════════ -->
+      <div class="view" id="view-connections">
+        <div class="grid-2">
+          <div>
+            <div class="font-display mb-16" style="font-size:15px">Conectar cuentas via OAuth</div>
+            <div id="oauth-list"></div>
+          </div>
+          <div class="card" style="align-self:start">
+            <div class="font-display mb-12" style="font-size:14px">📋 Cómo configurar</div>
+            <div class="text-sm text-secondary" style="line-height:1.8">
+              <p class="mb-8"><strong style="color:var(--text-primary)">1. Inicia el servidor</strong><br>
+              <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px;font-size:11px">npm install && node server.js</code></p>
+              <p class="mb-8"><strong style="color:var(--text-primary)">2. Configura .env</strong><br>
+              Copia <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px;font-size:11px">.env.example</code> a <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px;font-size:11px">.env</code> y rellena tus API keys de cada plataforma.</p>
+              <p class="mb-8"><strong style="color:var(--text-primary)">3. Registra tu app</strong><br>
+              Cada plataforma requiere crear una app de desarrollador y añadir la URL de callback.</p>
+              <p><strong style="color:var(--text-primary)">4. Haz clic en Conectar</strong><br>
+              Se abrirá el popup de autorización de cada red social.</p>
+              <hr class="divider">
+              <div style="background:var(--bg-card-2);border-radius:var(--radius-md);padding:12px;font-size:11px;color:var(--text-muted)">
+                <div style="margin-bottom:4px">URLs de callback a registrar:</div>
+                <div>• http://localhost:3000/auth/instagram/callback</div>
+                <div>• http://localhost:3000/auth/facebook/callback</div>
+                <div>• http://localhost:3000/auth/linkedin/callback</div>
+                <div>• http://localhost:3000/auth/x/callback</div>
+                <div>• http://localhost:3000/auth/tiktok/callback</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ SETTINGS ══════════════════ -->
+      <div class="view" id="view-settings">
+        <div style="max-width:560px">
+          <div class="settings-section">
+            <div class="settings-section-title">Apariencia</div>
+            <div class="card">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div style="font-weight:600;margin-bottom:4px">Modo oscuro / claro</div>
+                  <div class="text-sm text-secondary">Cambia entre tema oscuro y claro</div>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()">
+                  <div class="theme-toggle-knob">☀️</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">IA y Generación de Contenido</div>
+            <div class="card">
+              <div class="form-group">
+                <label class="form-label">API Key de Anthropic</label>
+                <input type="password" class="form-input" id="settings-api-key" placeholder="sk-ant-api03-..." />
+                <div class="text-sm text-muted" style="margin-top:6px">Tu clave se almacena localmente en el navegador. Para mayor seguridad usa el proxy del servidor.</div>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">URL del servidor (proxy)</label>
+                <input type="text" class="form-input" id="server-url" placeholder="http://localhost:3000" value="http://localhost:3000" />
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Datos</div>
+            <div class="card">
+              <div class="flex flex-col gap-8">
+                <button class="btn btn-secondary" onclick="exportData()">📤 Exportar datos (JSON)</button>
+                <button class="btn btn-danger" onclick="if(confirm('¿Seguro? Se borrarán todos los datos locales'))clearData()">🗑️ Borrar todos los datos locales</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ LISTENING ════════════════ -->
+      <div class="view" id="view-listening">
+        <div class="listen-grid">
+
+          <!-- LEFT: Topics sidebar -->
+          <div class="listen-sidebar">
+
+            <!-- New topic form -->
+            <div class="topic-form">
+              <div class="font-display mb-14" style="font-size:14px">
+                🎯 Nueva búsqueda
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Nombre del tema</label>
+                <input type="text" class="form-input" id="lt-name" placeholder="Ej: Menciones de mi marca" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Palabras clave / hashtags / @cuentas</label>
+                <div style="display:flex;gap:6px;margin-bottom:8px">
+                  <input type="text" class="form-input" id="lt-keyword-input"
+                    placeholder="#gastronomy, Chef, @cuenta..."
+                    style="flex:1"
+                    onkeydown="if(event.key==='Enter'||event.key===',')addKeyword(event)" />
+                  <button class="btn btn-secondary btn-sm" onclick="addKeyword()">＋</button>
+                </div>
+                <div id="lt-keywords" class="flex" style="flex-wrap:wrap;gap:5px;min-height:28px"></div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Fuentes a monitorizar</label>
+                <div id="lt-sources" class="flex" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">
+                  <!-- rendered by JS -->
+                </div>
+                <div class="text-sm text-muted" style="margin-top:4px">🌐 Internet = búsqueda en la web en tiempo real</div>
+              </div>
+
+              <div class="form-group" id="lt-channels-group">
+                <label class="form-label">Canales / cuentas específicas</label>
+                <div style="display:flex;gap:6px;margin-bottom:8px">
+                  <input type="text" class="form-input" id="lt-channel-input"
+                    placeholder="@chef_juan, @restaurante_abc, grupo..."
+                    style="flex:1"
+                    onkeydown="if(event.key==='Enter'||event.key===',')addChannel(event)" />
+                  <button class="btn btn-secondary btn-sm" onclick="addChannel()">＋</button>
+                </div>
+                <div id="lt-channel-chips" class="flex" style="flex-wrap:wrap;gap:5px;min-height:28px"></div>
+                <div class="text-sm text-muted" style="margin-top:5px">Opcional: filtra solo estas cuentas o grupos</div>
+              </div>
+
+              <div class="grid-2 mb-12" style="gap:8px">
+                <div>
+                  <label class="form-label">Desde</label>
+                  <input type="date" class="form-input" id="lt-from" />
+                </div>
+                <div>
+                  <label class="form-label">Hasta</label>
+                  <input type="date" class="form-input" id="lt-to" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Idioma del contenido</label>
+                <select class="form-select" id="lt-lang">
+                  <option value="any">Cualquiera</option>
+                  <option value="es" selected>Español</option>
+                  <option value="ca">Catalán</option>
+                  <option value="en">Inglés</option>
+                </select>
+              </div>
+
+              <button class="btn btn-primary w-full" id="lt-scan-btn" onclick="runListeningScan()">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Analizar con IA
+              </button>
+            </div>
+
+            <!-- Saved topics -->
+            <div>
+              <div class="text-sm text-muted mb-8" style="padding:0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Búsquedas guardadas</div>
+              <div id="lt-saved-topics"><!-- rendered by JS --></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Results -->
+          <div class="listen-main" id="lt-results">
+            <!-- Empty state -->
+            <div class="empty-state" style="height:100%;justify-content:center">
+              <div class="empty-icon">🎧</div>
+              <div style="font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:6px">Escucha activa con IA</div>
+              <p>Configura una búsqueda: palabras clave, hashtags o @cuentas, selecciona las fuentes (redes sociales + Internet), añade canales específicos, fechas e idioma. Claude generará un informe completo con menciones, sentimiento, tendencias y oportunidades.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     ADD PROFILE MODAL
+══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-add-profile" style="display:none" onclick="if(event.target===this)closeModal('modal-add-profile')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Añadir perfil</h2>
+      <button class="btn btn-secondary btn-icon" onclick="closeModal('modal-add-profile')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Contextual info -->
+    <div style="background:rgba(108,99,255,0.06);border:1px solid rgba(108,99,255,0.18);border-radius:var(--radius-md);padding:11px 13px;margin-bottom:18px;font-size:12px;color:var(--text-secondary);line-height:1.6">
+      <strong style="color:var(--text-primary)">Añadir perfil</strong> crea una entrada local para planificar contenido y ver métricas en demo.<br>
+      Para <strong style="color:var(--text-primary)">publicar de verdad</strong>, después ve a <em>Conexiones OAuth</em> y autoriza la red social.
+    </div>
+
+    <!-- Profile type -->
+    <div class="form-group">
+      <label class="form-label">Tipo de perfil</label>
+      <div class="flex gap-8">
+        <button class="btn w-full" id="type-own" onclick="setProfileType('own')" style="background:var(--accent-glow);border:1px solid rgba(108,99,255,0.35);color:var(--accent-2)">👤 Propio</button>
+        <button class="btn btn-secondary w-full" id="type-insp" onclick="setProfileType('inspiration')">⭐ Inspiración</button>
+      </div>
+    </div>
+
+    <!-- Platform -->
+    <div class="form-group">
+      <label class="form-label">Red social</label>
+      <div id="modal-platform-selector" class="flex" style="flex-wrap:wrap;gap:7px"></div>
+    </div>
+
+    <!-- Name & handle -->
+    <div class="form-group">
+      <label class="form-label">Nombre</label>
+      <input type="text" class="form-input" id="new-name" placeholder="Nombre del perfil o cuenta" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Handle / Usuario</label>
+      <input type="text" class="form-input" id="new-handle" placeholder="@usuario o nombre de página" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Seguidores actuales</label>
+      <input type="number" class="form-input" id="new-followers" placeholder="0" />
+    </div>
+
+    <div class="flex gap-10" style="margin-top:4px">
+      <button class="btn btn-secondary w-full" onclick="closeModal('modal-add-profile')">Cancelar</button>
+      <button class="btn btn-primary w-full" onclick="addProfile()" style="flex:2">Añadir perfil</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════════ -->
+<script>
+/* ─── STATE ──────────────────────────────────────────────────────────────── */
+const STORE_KEY = 'socialhub_v1';
+
+const defaultState = {
+  profiles: [
+    { id:1, platform:'instagram', handle:'@mi_marca_oficial', name:'Mi Marca Oficial', followers:12400, avatar:'MM', type:'own' },
+    { id:2, platform:'instagram', handle:'@mi_tienda_online', name:'Mi Tienda Online', followers:3800, avatar:'MT', type:'own' },
+    { id:3, platform:'facebook',  handle:'Mi Marca Oficial',  name:'Mi Marca Oficial', followers:8200, avatar:'MM', type:'own' },
+    { id:4, platform:'linkedin',  handle:'mi-empresa',        name:'Mi Empresa S.L.',  followers:1540, avatar:'ME', type:'own' },
+    { id:5, platform:'x',         handle:'@mimarca_es',       name:'Mi Marca ES',      followers:4100, avatar:'MM', type:'own' },
+  ],
+  inspiration: [
+    { id:10, platform:'instagram', handle:'@nike',    name:'Nike',    followers:302000000, avatar:'NK', type:'inspiration' },
+    { id:11, platform:'instagram', handle:'@apple',   name:'Apple',   followers:35000000,  avatar:'AP', type:'inspiration' },
+    { id:12, platform:'x',         handle:'@hubspot', name:'HubSpot', followers:540000,    avatar:'HS', type:'inspiration' },
+    { id:13, platform:'linkedin',  handle:'microsoft',name:'Microsoft',followers:19000000, avatar:'MS', type:'inspiration' },
+  ],
+  scheduled: [
+    { id:1, content:'¡Nuevos productos disponibles! 🎉 Descubre nuestra última colección y aprovecha el 20% de descuento esta semana.', platforms:['instagram','facebook'], date:'2025-04-02', time:'10:00', status:'scheduled' },
+    { id:2, content:'El futuro del comercio digital está aquí. Estamos reinventando la forma en que conectas con tus clientes. #Innovación #B2B', platforms:['linkedin'], date:'2025-04-03', time:'09:00', status:'scheduled' },
+    { id:3, content:'Thread: 5 estrategias que están transformando el marketing digital en 2025 🧵👇', platforms:['x'], date:'2025-04-04', time:'11:00', status:'scheduled' },
+  ],
+  connections: {},
+  apiKey: '',
+  serverUrl: 'http://localhost:3000',
+};
+
+let state = (() => {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {...defaultState}; }
+  catch { return {...defaultState}; }
+})();
+
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+/* ─── PLATFORM CONFIG ────────────────────────────────────────────────────── */
+const PLATFORMS = {
+  instagram: { name:'Instagram', emoji:'📸', color:'#E1306C', bg:'rgba(225,48,108,0.12)', border:'rgba(225,48,108,0.3)', text:'#E1306C' },
+  facebook:  { name:'Facebook',  emoji:'👤', color:'#1877F2', bg:'rgba(24,119,242,0.12)', border:'rgba(24,119,242,0.3)', text:'#1877F2' },
+  linkedin:  { name:'LinkedIn',  emoji:'💼', color:'#0A66C2', bg:'rgba(10,102,194,0.12)', border:'rgba(10,102,194,0.3)', text:'#0A66C2' },
+  x:         { name:'X/Twitter', emoji:'🐦', color:'#a0a0a0', bg:'rgba(160,160,160,0.1)', border:'rgba(160,160,160,0.25)', text:'#a0a0a0' },
+  tiktok:    { name:'TikTok',    emoji:'🎵', color:'#ff0050', bg:'rgba(255,0,80,0.1)',    border:'rgba(255,0,80,0.25)',  text:'#ff0050' },
+};
+
+const ANALYTICS = {
+  instagram: { reach:48200, impressions:89400, engagement:4.8, posts:18, topPost:'Lanzamiento nueva colección', growth:12.3, weekly:[65,78,52,88,71,90,95] },
+  facebook:  { reach:21000, impressions:45200, engagement:2.1, posts:12, topPost:'Sorteo de verano',           growth:3.1,  weekly:[40,48,35,55,42,60,45] },
+  linkedin:  { reach:8400,  impressions:19800, engagement:5.6, posts:8,  topPost:'Insights del sector',        growth:18.7, weekly:[30,45,28,55,38,62,50] },
+  x:         { reach:11200, impressions:38700, engagement:3.2, posts:22, topPost:'Hilo de estrategias',        growth:7.4,  weekly:[50,65,44,72,58,80,68] },
+};
+
+/* ─── THEME ──────────────────────────────────────────────────────────────── */
+let theme = localStorage.getItem('sh_theme') || 'dark';
+document.documentElement.setAttribute('data-theme', theme);
+
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('sh_theme', theme);
+  document.querySelectorAll('.theme-toggle-knob').forEach(k => {
+    k.textContent = theme === 'dark' ? '☀️' : '🌙';
+  });
+}
+// Set initial knob emoji
+document.querySelectorAll('.theme-toggle-knob').forEach(k => {
+  k.textContent = theme === 'dark' ? '☀️' : '🌙';
+});
+
+/* ─── NAVIGATION ─────────────────────────────────────────────────────────── */
+const VIEW_TITLES = {
+  dashboard:'Dashboard', create:'Crear contenido', schedule:'Publicaciones programadas',
+  analytics:'Analytics', inspiration:'Perfiles de inspiración', profiles:'Mis perfiles',
+  connections:'Conexiones OAuth', settings:'Configuración', listening:'Escucha activa',
+};
+
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const viewEl = document.getElementById('view-' + view);
+  if (viewEl) viewEl.classList.add('active');
+  const navEl = document.querySelector(`[data-view="${view}"]`);
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('topbar-title').textContent = VIEW_TITLES[view] || view;
+  updateTopbarSub();
+  if (view === 'analytics') renderAnalytics('instagram');
+  if (view === 'schedule') renderScheduled();
+  if (view === 'profiles') renderProfiles();
+  if (view === 'inspiration') renderInspiration();
+  if (view === 'connections') renderConnections();
+  if (view === 'create') renderPlatformSelector();
+  if (view === 'dashboard') renderDashboard();
+  if (view === 'listening') initListeningView();
+}
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => navigate(btn.dataset.view));
+});
+
+function updateTopbarSub() {
+  document.getElementById('topbar-sub').textContent =
+    `${state.profiles.length} perfiles propios · ${state.inspiration.length} de inspiración`;
+}
+
+/* ─── TOAST ──────────────────────────────────────────────────────────────── */
+let toastTimer;
+function toast(msg, type='success') {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||'✅'}</span><span>${msg}</span>`;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 3500);
+}
+
+/* ─── HELPERS ────────────────────────────────────────────────────────────── */
+function fmt(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1)+'M';
+  if (n >= 1000) return (n/1000).toFixed(1)+'K';
+  return n;
+}
+
+function platformPill(platform, active, onclick) {
+  const P = PLATFORMS[platform];
+  if (!P) return '';
+  return `<button class="platform-pill ${active?'active':''}" 
+    style="background:${active?P.bg:'transparent'};border-color:${active?P.border:'var(--border-2)'};color:${active?P.text:'var(--text-secondary)'}"
+    onclick="${onclick}">
+    ${P.emoji} ${P.name}
+  </button>`;
+}
+
+/* ─── DASHBOARD ──────────────────────────────────────────────────────────── */
+function renderDashboard() {
+  // Platform overview cards
+  const grid = document.getElementById('platform-overview');
+  grid.innerHTML = Object.entries(ANALYTICS).map(([p, d]) => {
+    const P = PLATFORMS[p];
+    const prof = state.profiles.filter(x => x.platform === p);
+    if (!prof.length) return '';
+    return `
+    <div class="card card-hover" style="cursor:pointer" onclick="navigate('analytics');setTimeout(()=>renderAnalytics('${p}'),50)">
+      <div class="flex items-center justify-between mb-16">
+        <div class="flex items-center gap-10">
+          <div style="width:38px;height:38px;border-radius:10px;background:${P.bg};border:1px solid ${P.border};display:flex;align-items:center;justify-content:center;font-size:18px">${P.emoji}</div>
+          <div>
+            <div style="font-weight:600;font-size:14px">${P.name}</div>
+            <div class="text-sm text-muted">${prof.length} perfil(es)</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:700;font-size:13px;color:var(--success)">+${d.growth}%</div>
+          <div class="text-sm text-muted">crecimiento</div>
+        </div>
+      </div>
+      <div class="grid-3" style="text-align:center;gap:0">
+        <div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700">${fmt(prof.reduce((s,x)=>s+x.followers,0))}</div>
+          <div class="text-sm text-muted">Seguidores</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700">${fmt(d.reach)}</div>
+          <div class="text-sm text-muted">Alcance</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700">${d.engagement}%</div>
+          <div class="text-sm text-muted">Engagement</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Upcoming posts
+  const upcomingEl = document.getElementById('upcoming-posts');
+  if (!state.scheduled.length) {
+    upcomingEl.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>No hay publicaciones programadas</p></div>';
+    return;
+  }
+  upcomingEl.innerHTML = state.scheduled.slice(0, 4).map(post => `
+  <div class="post-card">
+    <div class="post-platforms">
+      ${post.platforms.map(p => `<div class="post-platform-icon" style="background:${PLATFORMS[p]?.bg||'#222'};border:1px solid ${PLATFORMS[p]?.border||'#333'}">${PLATFORMS[p]?.emoji||'📌'}</div>`).join('')}
+    </div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:13px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${post.content}</div>
+      <div class="flex items-center gap-8" style="margin-top:5px">
+        <span class="text-sm text-muted">📅 ${post.date} · ${post.time}</span>
+        <span class="badge badge-accent" style="font-size:10px">${post.status}</span>
+      </div>
+    </div>
+  </div>`).join('');
+
+  // Update stats
+  document.getElementById('stat-scheduled').textContent = state.scheduled.length;
+  document.getElementById('stat-followers').textContent = fmt(state.profiles.reduce((s,p)=>s+p.followers,0));
+}
+
+/* ─── PLATFORM SELECTOR (create view) ───────────────────────────────────── */
+let selectedPlatforms = [];
+
+function renderPlatformSelector() {
+  const el = document.getElementById('platform-selector');
+  el.innerHTML = Object.entries(PLATFORMS).map(([k,P]) => `
+    <button class="platform-pill ${selectedPlatforms.includes(k)?'active':''}"
+      style="background:${selectedPlatforms.includes(k)?P.bg:'transparent'};border-color:${selectedPlatforms.includes(k)?P.border:'var(--border-2)'};color:${selectedPlatforms.includes(k)?P.text:'var(--text-secondary)'}"
+      onclick="togglePlatform('${k}')">
+      ${P.emoji} ${P.name}
+    </button>`).join('');
+  renderProfileChips();
+}
+
+function togglePlatform(p) {
+  if (selectedPlatforms.includes(p)) selectedPlatforms = selectedPlatforms.filter(x=>x!==p);
+  else selectedPlatforms.push(p);
+  renderPlatformSelector();
+}
+
+function renderProfileChips() {
+  const el = document.getElementById('profile-chips');
+  const matched = state.profiles.filter(p => selectedPlatforms.includes(p.platform));
+  el.innerHTML = matched.map(p => `
+    <span style="font-size:11px;background:var(--bg-card-2);border:1px solid var(--border-2);border-radius:5px;padding:3px 8px;color:var(--text-secondary)">${p.handle}</span>
+  `).join('');
+}
+
+function updateCharCount() {
+  const cnt = document.getElementById('post-content').value.length;
+  document.getElementById('char-count').textContent = cnt + ' caracteres';
+  const tip = document.getElementById('ig-count-tip');
+  if (tip) {
+    if (selectedPlatforms.includes('instagram')) {
+      if (cnt > 2200) { tip.textContent = '⚠️ Excede límite IG (2200)'; tip.style.color = 'var(--danger)'; tip.style.display = 'inline'; }
+      else if (cnt > 125) { tip.textContent = '📸 IG: se truncará en preview'; tip.style.color = 'var(--warning)'; tip.style.display = 'inline'; }
+      else { tip.textContent = '✅ Óptimo para IG'; tip.style.color = 'var(--success)'; tip.style.display = 'inline'; }
+    } else { tip.style.display = 'none'; }
+  }
+}
+
+/* ─── PUBLISH & SCHEDULE ──────────────────────────────────────────────────── */
+async function publishNow() {
+  const content = document.getElementById('post-content').value.trim();
+  if (!content) { toast('Añade contenido primero', 'error'); return; }
+  if (!selectedPlatforms.length) { toast('Selecciona al menos una plataforma', 'error'); return; }
+
+  const serverUrl = state.serverUrl || 'http://localhost:3000';
+  try {
+    const res = await fetch(`${serverUrl}/api/publish`, {
+      method:'POST', credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ content, platforms:selectedPlatforms })
+    });
+    const data = await res.json();
+    const ok = data.results?.filter(r=>r.success).map(r=>PLATFORMS[r.platform]?.name).join(', ');
+    const fail = data.results?.filter(r=>!r.success).map(r=>`${r.platform}: ${r.error}`).join(', ');
+    if (ok) toast(`Publicado en: ${ok}`, 'success');
+    if (fail) toast(`Error: ${fail}`, 'error');
+  } catch {
+    // Demo mode when server is not running
+    toast(`✅ Publicado en ${selectedPlatforms.map(p=>PLATFORMS[p].name).join(', ')} (modo demo)`, 'success');
+  }
+  document.getElementById('post-content').value = '';
+  selectedPlatforms = [];
+  renderPlatformSelector();
+}
+
+function schedulePost() {
+  const content = document.getElementById('post-content').value.trim();
+  const date = document.getElementById('schedule-date').value;
+  const time = document.getElementById('schedule-time').value;
+  if (!content) { toast('Añade contenido primero', 'error'); return; }
+  if (!selectedPlatforms.length) { toast('Selecciona al menos una plataforma', 'error'); return; }
+  if (!date) { toast('Selecciona una fecha', 'error'); return; }
+
+  state.scheduled.unshift({ id:Date.now(), content, platforms:[...selectedPlatforms], date, time, status:'scheduled' });
+  save();
+  document.getElementById('scheduled-badge').textContent = state.scheduled.length;
+  document.getElementById('stat-scheduled').textContent = state.scheduled.length;
+  toast(`📅 Programado para ${date} a las ${time}`, 'success');
+  document.getElementById('post-content').value = '';
+  selectedPlatforms = [];
+  renderPlatformSelector();
+}
+
+/* ─── AI TAB SWITCHER ────────────────────────────────────────────────────── */
+function switchAiTab(tab) {
+  ['generate','review','correct'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('panel-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  document.getElementById('ai-results').innerHTML = '';
+}
+
+/* ─── SHARED: CALL AI ─────────────────────────────────────────────────────── */
+async function callAI(systemPrompt, userPrompt, btnId) {
+  const btn = document.getElementById(btnId);
+  const prev = btn?.innerHTML;
+  if (btn) { btn.disabled = true; btn.innerHTML = '<svg width="13" height="13" class="spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Procesando...'; }
+
+  const apiKey = document.getElementById('api-key')?.value || state.apiKey;
+  const serverUrl = state.serverUrl || 'http://localhost:3000';
+  const body = {
+    model: 'claude-sonnet-4-20250514', max_tokens: 1500,
+    system: systemPrompt,
+    messages: [{ role: 'user', content: userPrompt }]
+  };
+
+  let data;
+  try {
+    const r = await fetch(`${serverUrl}/api/ai/generate`, {
+      method:'POST', credentials:'include',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    });
+    data = await r.json();
+  } catch {
+    if (!apiKey) {
+      toast('Introduce tu API key de Anthropic', 'error');
+      if (btn) { btn.disabled = false; btn.innerHTML = prev; }
+      return null;
+    }
+    try {
+      const r2 = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+        body: JSON.stringify(body)
+      });
+      data = await r2.json();
+    } catch(e) { toast('Error de conexión con la API', 'error'); if (btn) { btn.disabled = false; btn.innerHTML = prev; } return null; }
+  }
+  if (btn) { btn.disabled = false; btn.innerHTML = prev; }
+  return (data?.content||[]).map(b=>b.text||'').join('').replace(/```json|```/g,'').trim();
+}
+
+/* ─── AI CONTENT GENERATION ──────────────────────────────────────────────── */
+async function generateContent() {
+  const prompt = document.getElementById('ai-prompt').value.trim();
+  if (!prompt) { toast('Escribe una instrucción para la IA', 'error'); return; }
+  const tone = document.getElementById('ai-tone').value;
+  const type = document.getElementById('ai-type').value;
+  const platNames = selectedPlatforms.map(p=>PLATFORMS[p]?.name).join(', ') || 'redes sociales generales';
+
+  const text = await callAI(
+    'Eres experto en marketing digital. Responde SOLO con JSON válido, sin markdown ni texto extra.',
+    `Crea 3 variaciones de contenido para ${platNames} sobre: "${prompt}". Tono: ${tone}. Formato: ${type}. Responde con este JSON exacto: {"suggestions":[{"text":"contenido","tone":"descripción tono","hashtags":["#tag1"]},{"text":"variante 2","tone":"descripción","hashtags":["#tag2"]},{"text":"variante 3","tone":"descripción","hashtags":["#tag3"]}]}`,
+    'generate-btn'
+  );
+  if (!text) return;
+
+  try {
+    const parsed = JSON.parse(text);
+    renderSuggestions(parsed.suggestions || []);
+  } catch {
+    renderSuggestions([
+      { text:`🚀 ${prompt.charAt(0).toUpperCase()+prompt.slice(1)}! Estamos emocionados de compartir esto contigo. #Novedades #Marketing`, tone:'Entusiasta', hashtags:['#Novedades','#Marketing'] },
+      { text:`En el mundo actual, adaptarse es clave. Hoy queremos hablarte de ${prompt} y cómo puede transformar tu negocio.`, tone:'Profesional', hashtags:['#Negocio','#Crecimiento'] },
+      { text:`¿Sabías que ${prompt} puede cambiar completamente tu estrategia? 🎯 Te explicamos todo en este post.`, tone:'Educativo', hashtags:['#Tips','#Aprende'] },
+    ]);
+  }
+}
+
+function renderSuggestions(suggestions) {
+  const el = document.getElementById('ai-results');
+  el.innerHTML = `<div class="font-display mb-10" style="font-size:13px;color:var(--text-secondary)">Sugerencias generadas:</div>` +
+  suggestions.map((s,i) => `
+    <div class="ai-suggestion fade-in">
+      <div class="flex items-center justify-between mb-8">
+        <span class="badge badge-accent">Opción ${i+1} · ${s.tone||''}</span>
+        <button class="btn btn-secondary btn-sm" onclick="useAISuggestion(${i})">Usar →</button>
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.65;margin-bottom:8px">${s.text}</div>
+      <div class="flex gap-4" style="flex-wrap:wrap">
+        ${(s.hashtags||[]).map(h=>`<span style="font-size:10px;color:var(--accent-2);background:var(--accent-glow);border-radius:4px;padding:1px 6px">${h}</span>`).join('')}
+      </div>
+    </div>`).join('');
+  window._suggestions = suggestions;
+}
+
+function useAISuggestion(i) {
+  const s = window._suggestions?.[i];
+  if (!s) return;
+  document.getElementById('post-content').value = s.text + (s.hashtags?.length ? '\n\n' + s.hashtags.join(' ') : '');
+  updateCharCount();
+  toast('Contenido copiado al editor ✅');
+}
+
+/* ─── CORRECT TEXT ───────────────────────────────────────────────────────── */
+async function correctText() {
+  const content = document.getElementById('post-content').value.trim();
+  if (!content) { toast('Escribe algo en el editor primero', 'error'); return; }
+  const level = document.getElementById('correction-level')?.value || 'standard';
+  const lang = document.getElementById('correction-lang')?.value || 'es';
+  const langNames = { es:'español', ca:'catalán', en:'inglés' };
+
+  const levelDesc = { lite:'solo corrige errores ortográficos y de puntuación evidentes', standard:'corrige ortografía, gramática, puntuación y mejora el estilo', deep:'reescribe mejorando ortografía, gramática, fluidez, estructura y estilo' }[level];
+
+  setToolLoading('btn-correct', true);
+  setToolLoading('correct-btn', true);
+
+  const text = await callAI(
+    `Eres un corrector de textos experto en ${langNames[lang]}. Responde SOLO con JSON válido.`,
+    `Texto a corregir en ${langNames[lang]}: """${content}"""
+Nivel: ${levelDesc}.
+Devuelve este JSON exacto:
+{"corrected":"texto corregido completo","changes":[{"original":"fragmento original","fixed":"fragmento corregido","type":"ortografía|gramática|estilo|puntuación","explanation":"explicación breve"}],"summary":"resumen de cambios en 1 frase"}`,
+    null
+  );
+
+  setToolLoading('btn-correct', false);
+  setToolLoading('correct-btn', false);
+
+  const resultsEl = document.getElementById('ai-results');
+
+  try {
+    const data = JSON.parse(text);
+    const changes = data.changes || [];
+    const noChanges = changes.length === 0;
+
+    // Switch to correct tab to show results
+    switchAiTab('correct');
+
+    resultsEl.innerHTML = `
+    <div class="review-panel fade-in">
+      <div class="flex items-center justify-between mb-12">
+        <span class="font-display" style="font-size:14px">Resultado de corrección</span>
+        <span class="badge ${noChanges ? 'badge-success' : 'badge-warning'}">${noChanges ? '✅ Sin errores' : `${changes.length} cambio${changes.length>1?'s':''}`}</span>
+      </div>
+
+      ${data.summary ? `<div style="font-size:12px;color:var(--text-secondary);background:var(--bg-card-2);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:12px;line-height:1.5">${data.summary}</div>` : ''}
+
+      <!-- Texto corregido -->
+      <div class="correction-block highlighted mb-12">
+        <div class="flex items-center justify-between mb-8">
+          <span style="font-size:11px;font-weight:700;color:var(--success);text-transform:uppercase;letter-spacing:.05em">Texto corregido</span>
+          <button class="tool-btn" onclick="applyCorrection()" style="font-size:11px;padding:4px 10px">✅ Aplicar al editor</button>
+        </div>
+        <div id="corrected-text-display" style="font-size:13px;color:var(--text-primary);line-height:1.7;white-space:pre-wrap">${escHtml(data.corrected)}</div>
+      </div>
+
+      <!-- Lista de cambios -->
+      ${changes.length > 0 ? `
+      <div class="font-display mb-8" style="font-size:12px;color:var(--text-secondary)">Cambios realizados:</div>
+      ${changes.map(c => `
+      <div class="correction-block mb-8">
+        <div class="flex items-center gap-8 mb-6">
+          <span class="badge ${c.type==='ortografía'?'badge-danger':c.type==='gramática'?'badge-warning':c.type==='estilo'?'badge-accent':'badge-muted'}" style="font-size:10px">${c.type}</span>
+        </div>
+        <div class="flex items-center gap-8 mb-5" style="font-size:13px">
+          <span class="diff-removed">${escHtml(c.original)}</span>
+          <span style="color:var(--text-muted)">→</span>
+          <span class="diff-added">${escHtml(c.fixed)}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted)">${c.explanation}</div>
+      </div>`).join('')}` : '<div class="empty-state" style="padding:20px"><div class="empty-icon">🎉</div><p>¡El texto está perfecto! No se encontraron errores.</p></div>'}
+    </div>`;
+
+    window._correctedText = data.corrected;
+  } catch {
+    // Fallback: just show the corrected text as-is
+    switchAiTab('correct');
+    resultsEl.innerHTML = `<div class="correction-block highlighted fade-in">
+      <div class="flex items-center justify-between mb-8">
+        <span style="font-size:11px;font-weight:700;color:var(--success)">TEXTO SUGERIDO</span>
+        <button class="tool-btn" onclick="applyRawCorrection()" style="font-size:11px;padding:4px 10px">✅ Aplicar</button>
+      </div>
+      <div style="font-size:13px;color:var(--text-primary);line-height:1.7;white-space:pre-wrap">${escHtml(text||content)}</div>
+    </div>`;
+    window._correctedText = text || content;
+  }
+}
+
+function applyCorrection() {
+  if (!window._correctedText) return;
+  document.getElementById('post-content').value = window._correctedText;
+  updateCharCount();
+  toast('✅ Texto corregido aplicado al editor');
+}
+function applyRawCorrection() { applyCorrection(); }
+
+function escHtml(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ─── REVIEW CONTENT ─────────────────────────────────────────────────────── */
+async function reviewContent() {
+  const content = document.getElementById('post-content').value.trim();
+  if (!content) { toast('Escribe algo en el editor primero', 'error'); return; }
+  const platform = document.getElementById('review-platform')?.value || 'instagram';
+  const audience = document.getElementById('review-audience')?.value || 'general';
+
+  const platformGuides = {
+    instagram: 'Instagram: máx 2200 chars, óptimo 125-150, 5-10 hashtags, emojis, CTA claro, primera línea gancho',
+    facebook: 'Facebook: óptimo 40-80 chars para mayor engagement, poco hashtags, tono cercano',
+    linkedin: 'LinkedIn: tono profesional, storytelling personal, 3-5 hashtags, párrafos cortos',
+    x: 'X/Twitter: máx 280 chars, directo, hashtags máx 2, gancho en primera línea',
+  };
+
+  setToolLoading('btn-review', true);
+  setToolLoading('review-btn', true);
+
+  const text = await callAI(
+    'Eres experto en marketing de redes sociales y copywriting. Responde SOLO con JSON válido.',
+    `Analiza este contenido para ${platform} dirigido a audiencia: ${audience}.
+Guía de la plataforma: ${platformGuides[platform]}.
+Contenido: """${content}"""
+Devuelve exactamente este JSON:
+{"scores":{"claridad":85,"engagement":72,"tono":90,"optimizacion_plataforma":68,"cta":60,"hashtags":75},"overall":75,"verdict":"descripción breve del post","strengths":["punto fuerte 1","punto fuerte 2","punto fuerte 3"],"improvements":["mejora concreta 1","mejora concreta 2","mejora concreta 3"],"character_count":${content.length},"recommended_hashtags":["#tag1","#tag2","#tag3","#tag4","#tag5"],"best_time":"hora recomendada de publicación","rewritten_hook":"versión mejorada solo de la primera línea"}`,
+    null
+  );
+
+  setToolLoading('btn-review', false);
+  setToolLoading('review-btn', false);
+
+  switchAiTab('review');
+  const resultsEl = document.getElementById('ai-results');
+
+  try {
+    const d = JSON.parse(text);
+    const overall = d.overall || 75;
+    const scoreColor = overall >= 80 ? 'var(--success)' : overall >= 60 ? 'var(--warning)' : 'var(--danger)';
+    const scoreLabel = overall >= 80 ? 'Excelente' : overall >= 60 ? 'Mejorable' : 'Necesita trabajo';
+
+    const metricLabels = {
+      claridad:'Claridad', engagement:'Engagement', tono:'Tono',
+      optimizacion_plataforma:'Optimización', cta:'CTA', hashtags:'Hashtags'
+    };
+
+    resultsEl.innerHTML = `
+    <div class="review-panel fade-in">
+      <!-- Score global -->
+      <div class="flex items-center gap-16 mb-16" style="background:var(--bg-card-2);border-radius:var(--radius-md);padding:14px">
+        <div class="review-score-ring" style="border-color:${scoreColor};color:${scoreColor}">
+          <div style="font-size:22px;font-weight:800">${overall}</div>
+          <div style="font-size:9px;font-weight:600;opacity:0.8">/100</div>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:15px;color:${scoreColor}">${scoreLabel}</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.5">${d.verdict||''}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px">📝 ${d.character_count} chars · ⏰ ${d.best_time||'10:00'}</div>
+        </div>
+      </div>
+
+      <!-- Métricas -->
+      <div class="correction-block mb-12" style="padding:12px">
+        ${Object.entries(d.scores||{}).map(([k,v]) => {
+          const barColor = v>=80?'var(--success)':v>=60?'var(--warning)':'var(--danger)';
+          return `<div class="review-metric">
+            <span style="font-size:11px;color:var(--text-secondary);width:110px;flex-shrink:0">${metricLabels[k]||k}</span>
+            <div class="review-bar-bg"><div class="review-bar-fill" style="width:${v}%;background:${barColor}"></div></div>
+            <span style="font-size:12px;font-weight:700;color:${barColor};width:32px;text-align:right">${v}</span>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <!-- Fortalezas -->
+      ${d.strengths?.length ? `<div class="correction-block mb-10" style="border-color:rgba(34,197,94,0.25)">
+        <div style="font-size:11px;font-weight:700;color:var(--success);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">✅ Puntos fuertes</div>
+        ${d.strengths.map(s=>`<div style="font-size:12px;color:var(--text-secondary);padding:3px 0;padding-left:10px;border-left:2px solid var(--success);margin-bottom:5px">${s}</div>`).join('')}
+      </div>` : ''}
+
+      <!-- Mejoras -->
+      ${d.improvements?.length ? `<div class="correction-block mb-10" style="border-color:rgba(245,158,11,0.25)">
+        <div style="font-size:11px;font-weight:700;color:var(--warning);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">⚡ Mejoras sugeridas</div>
+        ${d.improvements.map((s,i)=>`<div style="font-size:12px;color:var(--text-secondary);padding:3px 0;padding-left:10px;border-left:2px solid var(--warning);margin-bottom:5px">${i+1}. ${s}</div>`).join('')}
+      </div>` : ''}
+
+      <!-- Hook mejorado -->
+      ${d.rewritten_hook ? `<div class="correction-block mb-10" style="border-color:rgba(108,99,255,0.3)">
+        <div class="flex items-center justify-between mb-6">
+          <span style="font-size:11px;font-weight:700;color:var(--accent-2);text-transform:uppercase;letter-spacing:.05em">🎣 Hook mejorado</span>
+          <button class="tool-btn" onclick="prependHook()" style="font-size:10px;padding:3px 8px">Usar</button>
+        </div>
+        <div id="hook-text" style="font-size:13px;color:var(--text-primary);line-height:1.6">${escHtml(d.rewritten_hook)}</div>
+      </div>` : ''}
+
+      <!-- Hashtags recomendados -->
+      ${d.recommended_hashtags?.length ? `<div class="correction-block" style="padding:12px">
+        <div style="font-size:11px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em"># Hashtags recomendados</div>
+        <div class="flex" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
+          ${d.recommended_hashtags.map(h=>`<span style="font-size:11px;color:var(--accent-2);background:var(--accent-glow);border-radius:5px;padding:3px 8px;cursor:pointer" onclick="appendHashtag('${h}')" title="Añadir al editor">${h}</span>`).join('')}
+        </div>
+        <button class="tool-btn" onclick="appendAllHashtags(${JSON.stringify(JSON.stringify(d.recommended_hashtags))})" style="font-size:11px;padding:4px 10px">＋ Añadir todos al editor</button>
+      </div>` : ''}
+    </div>`;
+
+    window._reviewData = d;
+  } catch {
+    resultsEl.innerHTML = `<div class="card fade-in"><div style="font-size:13px;color:var(--text-secondary);line-height:1.7;white-space:pre-wrap">${escHtml(text||'Error al procesar la respuesta')}</div></div>`;
+  }
+}
+
+function prependHook() {
+  const hookEl = document.getElementById('hook-text');
+  if (!hookEl) return;
+  const hook = hookEl.textContent;
+  const current = document.getElementById('post-content').value;
+  const lines = current.split('\n');
+  lines[0] = hook;
+  document.getElementById('post-content').value = lines.join('\n');
+  updateCharCount();
+  toast('Hook actualizado en el editor ✅');
+}
+
+function appendHashtag(tag) {
+  const ta = document.getElementById('post-content');
+  if (!ta.value.includes(tag)) {
+    ta.value = ta.value.trimEnd() + '\n' + tag;
+    updateCharCount();
+    toast(`${tag} añadido`);
+  }
+}
+
+function appendAllHashtags(jsonStr) {
+  const tags = JSON.parse(jsonStr);
+  const ta = document.getElementById('post-content');
+  const existing = ta.value;
+  const toAdd = tags.filter(t => !existing.includes(t));
+  if (toAdd.length) { ta.value = existing.trimEnd() + '\n\n' + toAdd.join(' '); updateCharCount(); toast(`${toAdd.length} hashtags añadidos ✅`); }
+  else toast('Ya tienes todos esos hashtags', 'info');
+}
+
+/* ─── QUICK TOOLBAR ACTIONS ──────────────────────────────────────────────── */
+function setToolLoading(id, loading) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.disabled = loading;
+  if (loading) btn.dataset.prev = btn.innerHTML;
+  else if (btn.dataset.prev) btn.innerHTML = btn.dataset.prev;
+}
+
+async function rewriteText(instruction) {
+  const content = document.getElementById('post-content').value.trim();
+  if (!content) { toast('Escribe algo primero', 'error'); return; }
+  const btnId = instruction.includes('corto') ? 'btn-shorter' : 'btn-hooks';
+  setToolLoading(btnId, true);
+  const text = await callAI(
+    'Eres copywriter experto. Responde SOLO con el texto reescrito, sin explicaciones ni comillas.',
+    `Reescribe este texto ${instruction}:\n\n${content}`,
+    null
+  );
+  setToolLoading(btnId, false);
+  if (text) {
+    document.getElementById('post-content').value = text;
+    updateCharCount();
+    toast('✅ Texto reescrito aplicado');
+  }
+}
+
+async function addEmojis() {
+  const content = document.getElementById('post-content').value.trim();
+  if (!content) { toast('Escribe algo primero', 'error'); return; }
+  setToolLoading('btn-emojis', true);
+  const text = await callAI(
+    'Eres experto en social media. Responde SOLO con el texto con emojis añadidos, sin explicaciones.',
+    `Añade emojis relevantes y naturales a este texto para Instagram (no exageres, máximo 4-5 emojis bien colocados):\n\n${content}`,
+    null
+  );
+  setToolLoading('btn-emojis', false);
+  if (text) {
+    document.getElementById('post-content').value = text;
+    updateCharCount();
+    toast('😊 Emojis añadidos');
+  }
+}
+
+async function suggestHashtags() {
+  const content = document.getElementById('post-content').value.trim();
+  if (!content) { toast('Escribe algo primero', 'error'); return; }
+  setToolLoading('btn-hashtags', true);
+  const text = await callAI(
+    'Eres experto en Instagram SEO. Responde SOLO con JSON válido.',
+    `Genera hashtags para Instagram para este contenido: "${content}". Devuelve JSON: {"hashtags":["#tag1","#tag2",...]} — incluye 20 hashtags: mix de populares, medios y nicho. No incluyas texto extra.`,
+    null
+  );
+  setToolLoading('btn-hashtags', false);
+  try {
+    const d = JSON.parse(text);
+    const tags = d.hashtags || [];
+    if (tags.length) {
+      const ta = document.getElementById('post-content');
+      const existing = ta.value.trimEnd();
+      const toAdd = tags.filter(t => !existing.includes(t));
+      ta.value = existing + '\n\n' + toAdd.join(' ');
+      updateCharCount();
+      toast(`＃ ${toAdd.length} hashtags añadidos`);
+    }
+  } catch {
+    toast('Hashtags generados — revisa el panel de revisión', 'info');
+  }
+}
+
+/* ─── SCHEDULED LIST ─────────────────────────────────────────────────────── */
+function renderScheduled() {
+  const el = document.getElementById('scheduled-list');
+  document.getElementById('sched-count').textContent = state.scheduled.length;
+  if (!state.scheduled.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>No hay publicaciones programadas</p></div>';
+    return;
+  }
+  el.innerHTML = state.scheduled.map(post => `
+  <div class="post-card" style="padding:18px 20px">
+    <div class="post-platforms">
+      ${post.platforms.map(p => `<div class="post-platform-icon" style="background:${PLATFORMS[p]?.bg||'#222'};border:1px solid ${PLATFORMS[p]?.border||'#333'}">${PLATFORMS[p]?.emoji||'📌'}</div>`).join('')}
+    </div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:8px">${post.content}</div>
+      <div class="flex items-center gap-12">
+        <span class="text-sm text-muted">📅 ${post.date} · ${post.time}</span>
+        <span class="badge badge-accent">${post.status}</span>
+      </div>
+    </div>
+    <div class="flex gap-8">
+      <button class="btn btn-secondary btn-icon btn-sm" onclick="editPost(${post.id})" title="Editar">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+      <button class="btn btn-danger btn-icon btn-sm" onclick="deletePost(${post.id})" title="Eliminar">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+  </div>`).join('');
+}
+
+function editPost(id) {
+  const post = state.scheduled.find(p=>p.id===id);
+  if (!post) return;
+  navigate('create');
+  setTimeout(() => {
+    document.getElementById('post-content').value = post.content;
+    selectedPlatforms = [...post.platforms];
+    document.getElementById('schedule-date').value = post.date;
+    document.getElementById('schedule-time').value = post.time;
+    renderPlatformSelector();
+    updateCharCount();
+    state.scheduled = state.scheduled.filter(p=>p.id!==id);
+    save();
+  }, 100);
+}
+
+function deletePost(id) {
+  state.scheduled = state.scheduled.filter(p=>p.id!==id);
+  save();
+  document.getElementById('scheduled-badge').textContent = state.scheduled.length;
+  renderScheduled();
+  toast('Publicación eliminada');
+}
+
+/* ─── ANALYTICS ──────────────────────────────────────────────────────────── */
+function renderAnalytics(platform) {
+  // Tabs
+  const tabsEl = document.getElementById('analytics-tabs');
+  tabsEl.innerHTML = Object.entries(ANALYTICS).map(([p,d]) => {
+    const P = PLATFORMS[p];
+    const active = p === platform;
+    return `<button onclick="renderAnalytics('${p}')" class="btn ${active?'btn-primary':'btn-secondary'} btn-sm">${P.emoji} ${P.name}</button>`;
+  }).join('');
+
+  const d = ANALYTICS[platform];
+  const P = PLATFORMS[platform];
+  const profs = state.profiles.filter(x=>x.platform===platform);
+  const totalFollowers = profs.reduce((s,x)=>s+x.followers,0);
+
+  document.getElementById('analytics-content').innerHTML = `
+  <div class="grid-4 mb-20">
+    ${[
+      {label:'Seguidores',val:fmt(totalFollowers),icon:'👥',delta:`+${d.growth}%`},
+      {label:'Alcance mensual',val:fmt(d.reach),icon:'📡',delta:'este mes'},
+      {label:'Impresiones',val:fmt(d.impressions),icon:'👁️',delta:'este mes'},
+      {label:'Engagement',val:d.engagement+'%',icon:'💡',delta:`${d.posts} posts`},
+    ].map(m=>`
+    <div class="card card-hover stat-card">
+      <div class="flex items-center justify-between mb-8">
+        <span style="font-size:20px">${m.icon}</span>
+        <span style="font-size:11px;color:var(--success);font-weight:600">${m.delta}</span>
+      </div>
+      <div class="stat-value">${m.val}</div>
+      <div class="stat-label">${m.label}</div>
+    </div>`).join('')}
+  </div>
+
+  <div class="grid-2 mb-20">
+    <div class="card">
+      <div class="font-display mb-16" style="font-size:14px">Alcance semanal</div>
+      <div class="bar-wrap">
+        ${d.weekly.map((h,i)=>`
+        <div class="bar-col">
+          <div class="bar-fill" style="height:${Math.round(h*1.3)}px;background:linear-gradient(to top,${P.color},${P.color}88)"></div>
+          <div class="bar-label">${['L','M','X','J','V','S','D'][i]}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="font-display mb-12" style="font-size:14px">Top publicación</div>
+      <div style="background:${P.bg};border:1px solid ${P.border};border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">📝 ${d.topPost}</div>
+        <div class="grid-2" style="gap:10px">
+          ${[['❤️ Likes','4.2K'],['💬 Comentarios','312'],['🔄 Compartidos','891'],['👁️ Vistas','28K']].map(([l,v])=>`
+          <div>
+            <div style="font-family:var(--font-display);font-size:15px;font-weight:700">${v}</div>
+            <div class="text-sm text-muted">${l}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+      ${profs.length ? profs.map(p=>`
+      <div class="flex items-center gap-10 mb-8">
+        <div class="avatar" style="background:${P.bg};color:${P.text};font-size:12px">${p.avatar}</div>
+        <div>
+          <div style="font-size:13px;font-weight:600">${p.name}</div>
+          <div class="text-sm text-muted">${p.handle} · ${fmt(p.followers)} seguidores</div>
+        </div>
+      </div>`).join('') : '<div class="text-sm text-muted">No hay perfiles conectados</div>'}
+    </div>
+  </div>`;
+}
+
+/* ─── PROFILES ───────────────────────────────────────────────────────────── */
+function renderProfiles() {
+  const el = document.getElementById('profiles-grid');
+
+  // Top banner: explain demo mode if no OAuth connections
+  const hasConnections = Object.keys(state.connections || {}).length > 0;
+  const bannerHTML = !hasConnections ? `
+    <div style="grid-column:1/-1;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.25);border-radius:var(--radius-lg);padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:4px">
+      <span style="font-size:22px">⚡</span>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px;margin-bottom:3px">Modo demo — perfiles locales</div>
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">
+          Los perfiles añadidos aquí son entradas locales para planificar contenido. Para <strong style="color:var(--text-primary)">publicar de verdad</strong> necesitas conectarlos via OAuth.
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" style="flex-shrink:0;border-color:rgba(245,158,11,0.4);color:var(--warning)" onclick="navigate('connections')">
+        🔗 Ir a Conexiones
+      </button>
+    </div>` : '';
+
+  el.innerHTML = bannerHTML + state.profiles.map(p => {
+    const P = PLATFORMS[p.platform];
+    const isConnected = !!(state.connections?.[p.platform]);
+    const statusDot   = isConnected
+      ? `<span class="dot dot-green" style="display:inline-block;margin-right:4px"></span><span style="font-size:11px;color:var(--success)">Conectado</span>`
+      : `<span class="dot dot-orange" style="display:inline-block;margin-right:4px"></span><span style="font-size:11px;color:var(--warning)">Sin OAuth</span>`;
+
+    return `
+    <div class="card card-hover">
+      <div class="flex items-center gap-12 mb-14">
+        <div class="avatar" style="background:${P.bg};color:${P.text};font-size:13px">${p.avatar}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:1px">${p.handle}</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mb-14">
+        <span class="badge" style="background:${P.bg};color:${P.text};border-color:${P.border}">${P.emoji} ${P.name}</span>
+        <span style="font-family:var(--font-display);font-size:15px;font-weight:700">${fmt(p.followers)} <span class="text-sm text-muted" style="font-weight:400">seg.</span></span>
+      </div>
+
+      <!-- Connection status -->
+      <div style="display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--bg-card-2);border-radius:var(--radius-sm);margin-bottom:12px">
+        ${statusDot}
+        <span style="margin-left:auto;font-size:11px;color:var(--text-muted)">${isConnected ? 'Puede publicar' : 'Solo planificación'}</span>
+      </div>
+
+      <div class="flex gap-8">
+        <button class="btn btn-primary btn-sm w-full"
+          onclick="navigate('create');setTimeout(()=>{selectedPlatforms=['${p.platform}'];renderPlatformSelector()},100)">
+          ✏️ Crear post
+        </button>
+        ${isConnected
+          ? `<button class="btn btn-secondary btn-icon btn-sm" title="Desconectar" onclick="disconnectPlatform('${p.platform}')">🔓</button>`
+          : `<button class="btn btn-secondary btn-sm" style="font-size:11px;white-space:nowrap" onclick="navigate('connections')" title="Conectar via OAuth">🔗 Conectar</button>`
+        }
+        <button class="btn btn-danger btn-icon btn-sm" onclick="deleteProfile(${p.id})" title="Eliminar">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('') + `
+  <button class="add-dashed" onclick="showAddProfile()">
+    <div class="add-icon">➕</div>
+    Añadir perfil
+  </button>`;
+}
+
+function deleteProfile(id) {
+  state.profiles = state.profiles.filter(p=>p.id!==id);
+  save(); renderProfiles(); updateTopbarSub();
+  toast('Perfil eliminado');
+}
+
+/* ─── INSPIRATION ────────────────────────────────────────────────────────── */
+function renderInspiration() {
+  const el = document.getElementById('inspiration-grid');
+  el.innerHTML = state.inspiration.map(p => {
+    const P = PLATFORMS[p.platform];
+    return `
+    <div class="card card-hover insp-card">
+      <div class="flex items-center gap-12 mb-14">
+        <div class="avatar" style="background:${P.bg};color:${P.text}">${p.avatar}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:14px">${p.name}</div>
+          <div class="text-sm text-muted">${p.handle}</div>
+        </div>
+      </div>
+      <div class="grid-3 mb-14" style="text-align:center">
+        <div>
+          <div style="font-family:var(--font-display);font-size:14px;font-weight:700">${fmt(p.followers)}</div>
+          <div class="text-sm text-muted">Seguidores</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-display);font-size:14px;font-weight:700">${Math.floor(Math.random()*8)+2}</div>
+          <div class="text-sm text-muted">Posts/sem</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-display);font-size:14px;font-weight:700">${(Math.random()*4+1).toFixed(1)}%</div>
+          <div class="text-sm text-muted">Engagement</div>
+        </div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-secondary btn-sm w-full" onclick="toast('Abre el perfil en la app — disponible con servidor','info')">👁️ Ver perfil</button>
+        <button class="btn btn-danger btn-icon btn-sm" onclick="deleteInspiration(${p.id})">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('') + `
+  <button class="add-dashed" onclick="showAddProfile('inspiration')">
+    <div class="add-icon">⭐</div>
+    Añadir perfil de inspiración
+  </button>`;
+}
+
+function deleteInspiration(id) {
+  state.inspiration = state.inspiration.filter(p=>p.id!==id);
+  save(); renderInspiration(); updateTopbarSub();
+  toast('Perfil de inspiración eliminado');
+}
+
+/* ─── OAUTH CONNECTIONS ──────────────────────────────────────────────────── */
+function renderConnections() {
+  const el = document.getElementById('oauth-list');
+  el.innerHTML = Object.entries(PLATFORMS).map(([key,P]) => {
+    const conn = state.connections[key];
+    return `
+    <div class="oauth-btn ${conn?'connected':''}" onclick="connectPlatform('${key}')">
+      <span class="oauth-icon">${P.emoji}</span>
+      <div style="flex:1">
+        <div style="font-weight:600">${P.name}</div>
+        <div class="connect-status">
+          <div class="dot ${conn?'dot-green':'dot-red'}"></div>
+          <span class="text-sm" style="color:${conn?'var(--success)':'var(--text-muted)'}">${conn?`Conectado como ${conn.profile?.name||conn.profile?.handle||'usuario'}`:'No conectado'}</span>
+        </div>
+      </div>
+      <div class="oauth-status">
+        ${conn
+          ? `<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();disconnectPlatform('${key}')">Desconectar</button>`
+          : `<button class="btn btn-primary btn-sm">Conectar</button>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function connectPlatform(platform) {
+  const serverUrl = state.serverUrl || 'http://localhost:3000';
+  const popup = window.open(`${serverUrl}/auth/${platform}`, 'oauth', 'width=520,height=640,scrollbars=yes');
+  if (!popup) {
+    toast('Activa las ventanas emergentes para el flujo OAuth', 'error');
+    return;
+  }
+  toast(`Abriendo autorización de ${PLATFORMS[platform].name}...`, 'info');
+  // Escucha el postMessage del popup
+  const handler = (e) => {
+    if (e.data?.type !== 'oauth_callback') return;
+    window.removeEventListener('message', handler);
+    if (e.data.success) {
+      state.connections[platform] = { profile: e.data.profile, connectedAt: new Date().toISOString() };
+      save();
+      renderConnections();
+      toast(`✅ ${PLATFORMS[platform].name} conectado correctamente`);
+    } else {
+      toast(`Error OAuth: ${e.data.error}`, 'error');
+    }
+  };
+  window.addEventListener('message', handler);
+}
+
+async function disconnectPlatform(platform) {
+  const serverUrl = state.serverUrl || 'http://localhost:3000';
+  try {
+    await fetch(`${serverUrl}/api/connections/${platform}`, { method:'DELETE', credentials:'include' });
+  } catch {}
+  delete state.connections[platform];
+  save(); renderConnections();
+  toast(`${PLATFORMS[platform].name} desconectado`);
+}
+
+// Listen for OAuth callbacks from popups
+window.addEventListener('message', e => {
+  if (e.data?.type === 'oauth_callback' && e.data.success) {
+    state.connections[e.data.platform] = { profile:e.data.profile, connectedAt:new Date().toISOString() };
+    save();
+    if (document.getElementById('view-connections').classList.contains('active')) renderConnections();
+  }
+});
+
+/* ─── ADD PROFILE MODAL ──────────────────────────────────────────────────── */
+let newProfileType = 'own';
+let newProfilePlatform = 'instagram';
+
+function showAddProfile(type='own') {
+  newProfileType = type;
+  newProfilePlatform = 'instagram';
+  document.getElementById('modal-title').textContent = type==='inspiration' ? '⭐ Añadir perfil de inspiración' : '➕ Añadir perfil';
+  setProfileType(type);
+  renderModalPlatformSelector();
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-handle').value = '';
+  document.getElementById('new-followers').value = '';
+  document.getElementById('modal-add-profile').style.display = 'flex';
+}
+
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function setProfileType(type) {
+  newProfileType = type;
+  const own = document.getElementById('type-own');
+  const insp = document.getElementById('type-insp');
+  own.style.cssText = type==='own' ? 'background:var(--accent-glow);border:1px solid rgba(108,99,255,0.35);color:var(--accent-2)' : '';
+  insp.style.cssText = type==='inspiration' ? 'background:var(--accent-glow);border:1px solid rgba(108,99,255,0.35);color:var(--accent-2)' : '';
+  if (type!=='own') { own.className='btn btn-secondary w-full'; insp.className='btn w-full'; }
+  else { own.className='btn w-full'; insp.className='btn btn-secondary w-full'; }
+}
+
+function renderModalPlatformSelector() {
+  const el = document.getElementById('modal-platform-selector');
+  el.innerHTML = Object.entries(PLATFORMS).map(([k,P]) => `
+    <button class="platform-pill ${newProfilePlatform===k?'active':''}"
+      style="background:${newProfilePlatform===k?P.bg:'transparent'};border-color:${newProfilePlatform===k?P.border:'var(--border-2)'};color:${newProfilePlatform===k?P.text:'var(--text-secondary)'}"
+      onclick="newProfilePlatform='${k}';renderModalPlatformSelector()">
+      ${P.emoji} ${P.name}
+    </button>`).join('');
+}
+
+function addProfile() {
+  const name      = document.getElementById('new-name').value.trim();
+  const handle    = document.getElementById('new-handle').value.trim();
+  const followers = parseInt(document.getElementById('new-followers').value) || 0;
+  if (!name || !handle) { toast('Nombre y handle son obligatorios', 'error'); return; }
+
+  const profile = {
+    id: Date.now(),
+    platform: newProfilePlatform,
+    handle, name, followers,
+    avatar: name.substring(0,2).toUpperCase(),
+    type: newProfileType,
+    connected: false, // needs OAuth to publish for real
+  };
+
+  if (newProfileType === 'inspiration') state.inspiration.push(profile);
+  else state.profiles.push(profile);
+
+  save();
+  closeModal('modal-add-profile');
+  updateTopbarSub();
+
+  // Navigate to the right view so the user sees the result
+  if (newProfileType === 'inspiration') {
+    navigate('inspiration');
+  } else {
+    navigate('profiles');
+  }
+
+  // Show contextual next-step toast
+  setTimeout(() => {
+    if (newProfileType === 'inspiration') {
+      toast(`⭐ "${name}" añadido a Inspiración`);
+    } else {
+      toast(`✅ "${name}" añadido — conéctalo en OAuth para publicar de verdad`);
+    }
+  }, 200);
+}
+
+/* ─── SETTINGS ───────────────────────────────────────────────────────────── */
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'socialhub-data.json'; a.click();
+  toast('Datos exportados ✅');
+}
+function clearData() {
+  localStorage.removeItem(STORE_KEY);
+  location.reload();
+}
+
+// Sync settings inputs
+document.getElementById('settings-api-key')?.addEventListener('input', e => {
+  state.apiKey = e.target.value; save();
+});
+document.getElementById('server-url')?.addEventListener('input', e => {
+  state.serverUrl = e.target.value; save();
+});
+// Restore saved values
+if (state.apiKey) document.getElementById('settings-api-key').value = state.apiKey;
+if (state.serverUrl) document.getElementById('server-url').value = state.serverUrl;
+
+/* ─── INIT ───────────────────────────────────────────────────────────────── */
+renderDashboard();
+renderPlatformSelector();
+document.getElementById('scheduled-badge').textContent = state.scheduled.length;
+
+// Load API key into the create view input if saved
+if (state.apiKey) {
+  const keyEl = document.getElementById('api-key');
+  if (keyEl) keyEl.value = state.apiKey;
+}
+
+// Sync API key between create view and settings
+document.getElementById('api-key')?.addEventListener('input', e => {
+  state.apiKey = e.target.value;
+  if (document.getElementById('settings-api-key')) document.getElementById('settings-api-key').value = e.target.value;
+  save();
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   SOCIAL LISTENING MODULE
+═══════════════════════════════════════════════════════════════ */
+
+// ── State ──────────────────────────────────────────────────────
+let lt_keywords  = [];
+let lt_sources   = [];   // includes social platforms + 'internet'
+let lt_channels  = [];   // specific account/channel chips
+let lt_topics    = JSON.parse(localStorage.getItem('sh_listen_topics') || '[]');
+let lt_active    = null;
+
+function saveLtTopics() { localStorage.setItem('sh_listen_topics', JSON.stringify(lt_topics)); }
+
+// All available sources: social platforms + internet
+const LT_SOURCES = {
+  ...Object.fromEntries(Object.entries(PLATFORMS).map(([k,v]) => [k, v])),
+  internet: { name:'Internet', emoji:'🌐', color:'#10b981', bg:'rgba(16,185,129,0.12)', border:'rgba(16,185,129,0.3)', text:'#10b981' },
+};
+
+// ── Init ───────────────────────────────────────────────────────
+function initListeningView() {
+  lt_keywords = [];
+  lt_channels = [];
+  lt_sources  = Object.keys(LT_SOURCES); // all selected by default
+
+  const now  = new Date();
+  const from = new Date(now); from.setDate(from.getDate() - 30);
+  document.getElementById('lt-from').value = from.toISOString().split('T')[0];
+  document.getElementById('lt-to').value   = now.toISOString().split('T')[0];
+
+  renderLtSources();
+  renderLtKeywords();
+  renderLtChannelChips();
+  renderLtSavedTopics();
+}
+
+// ── Sources selector (social + internet) ──────────────────────
+function renderLtSources() {
+  const socialKeys   = Object.keys(PLATFORMS);
+  const allEntries   = Object.entries(LT_SOURCES);
+  const socialHTML   = allEntries.filter(([k]) => k !== 'internet').map(([k, S]) => ltSourceBtn(k, S, false)).join('');
+  const internetHTML = ltSourceBtn('internet', LT_SOURCES.internet, true);
+
+  document.getElementById('lt-sources').innerHTML =
+    socialHTML +
+    '<span style="width:100%;height:1px;background:var(--border);display:block;margin:6px 0"></span>' +
+    internetHTML;
+}
+
+function ltSourceBtn(k, S, isInternet) {
+  const active = lt_sources.includes(k);
+  const bg     = active ? S.bg    : 'transparent';
+  const border = active ? S.border : 'var(--border-2)';
+  const color  = active ? S.text  : 'var(--text-secondary)';
+  const glow   = (isInternet && active) ? ';box-shadow:0 0 8px rgba(16,185,129,0.3)' : '';
+  const badge  = isInternet ? ' <span style="font-size:9px;background:#10b981;color:#fff;border-radius:3px;padding:0 4px;margin-left:2px;vertical-align:middle">WEB</span>' : '';
+  return `<button class="platform-pill${active ? ' active' : ''}"
+    style="background:${bg};border-color:${border};color:${color}${glow}"
+    onclick="toggleLtSource('${k}')"
+    title="${isInternet ? 'Búsqueda en tiempo real en webs, blogs, noticias y foros' : S.name}">
+    ${S.emoji} ${S.name}${badge}
+  </button>`;
+}
+
+function toggleLtSource(k) {
+  lt_sources = lt_sources.includes(k) ? lt_sources.filter(x => x !== k) : [...lt_sources, k];
+  renderLtSources();
+}
+
+// ── Channel chips ──────────────────────────────────────────────
+function addChannel(evt) {
+  if (evt) evt.preventDefault();
+  const input = document.getElementById('lt-channel-input');
+  const raw = input.value.trim().replace(/,$/, '').trim();
+  if (!raw) return;
+  raw.split(',').map(s => s.trim()).filter(Boolean).forEach(ch => {
+    if (!lt_channels.includes(ch)) lt_channels.push(ch);
+  });
+  input.value = '';
+  renderLtChannelChips();
+}
+
+function removeChannel(ch) {
+  lt_channels = lt_channels.filter(c => c !== ch);
+  renderLtChannelChips();
+}
+
+function renderLtChannelChips() {
+  const el = document.getElementById('lt-channel-chips');
+  if (!el) return;
+  el.innerHTML = lt_channels.map(ch => `
+    <span class="keyword-chip" style="background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.25);color:#10b981">
+      📺 ${escHtml(ch)}
+      <span class="chip-remove" onclick="removeChannel('${escHtml(ch)}')" title="Eliminar">×</span>
+    </span>`).join('') || '<span class="text-sm text-muted">Sin filtro de canales — buscará en todas las cuentas</span>';
+}
+
+// ── Keyword chips ─────────────────────────────────────────────
+function addKeyword(evt) {
+  if (evt) evt.preventDefault();
+  const input = document.getElementById('lt-keyword-input');
+  const raw = input.value.trim().replace(/,$/,'').trim();
+  if (!raw) return;
+  // support comma-separated
+  raw.split(',').map(s=>s.trim()).filter(Boolean).forEach(kw => {
+    if (!lt_keywords.includes(kw)) lt_keywords.push(kw);
+  });
+  input.value = '';
+  renderLtKeywords();
+}
+function removeKeyword(kw) {
+  lt_keywords = lt_keywords.filter(k=>k!==kw);
+  renderLtKeywords();
+}
+function renderLtKeywords() {
+  document.getElementById('lt-keywords').innerHTML = lt_keywords.map(kw => `
+    <span class="keyword-chip">
+      ${escHtml(kw)}
+      <span class="chip-remove" onclick="removeKeyword('${escHtml(kw)}')" title="Eliminar">×</span>
+    </span>`).join('') || '<span class="text-sm text-muted">Pulsa Enter o coma para añadir</span>';
+}
+
+// ── Saved topics list ─────────────────────────────────────────
+function renderLtSavedTopics() {
+  const el = document.getElementById('lt-saved-topics');
+  if (!lt_topics.length) {
+    el.innerHTML = '<div class="text-sm text-muted" style="padding:8px 4px">Aún no hay búsquedas guardadas</div>';
+    return;
+  }
+  el.innerHTML = lt_topics.map(t => `
+    <div class="listen-topic-card ${lt_active===t.id?'active-scan':''} mb-8" onclick="loadTopic(${t.id})">
+      <div class="flex items-center justify-between mb-6">
+        <div style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${escHtml(t.name)}</div>
+        <button onclick="event.stopPropagation();deleteTopic(${t.id})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;line-height:1;flex-shrink:0" title="Eliminar">×</button>
+      </div>
+      <div class="flex" style="flex-wrap:wrap;gap:4px;margin-bottom:8px">
+        ${t.keywords.slice(0,4).map(k=>`<span style="font-size:10px;background:var(--accent-glow);color:var(--accent-2);border-radius:4px;padding:1px 6px">${escHtml(k)}</span>`).join('')}
+        ${t.keywords.length>4?`<span style="font-size:10px;color:var(--text-muted)">+${t.keywords.length-4}</span>`:''}
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="flex gap-4">
+          ${(t.sources||t.platforms||[]).map(s=>`<span title="${LT_SOURCES[s]?.name||PLATFORMS[s]?.name||s}">${LT_SOURCES[s]?.emoji||PLATFORMS[s]?.emoji||'📌'}</span>`).join('')}
+        </div>
+        <div class="text-sm text-muted">${t.from} → ${t.to}</div>
+      </div>
+      ${lt_active===t.id ? '<div class="listen-pulse" style="margin-top:8px">Monitorizando</div>' : ''}
+    </div>`).join('');
+}
+
+function deleteTopic(id) {
+  lt_topics = lt_topics.filter(t=>t.id!==id);
+  saveLtTopics();
+  if (lt_active===id) { lt_active=null; document.getElementById('lt-results').innerHTML = '<div class="empty-state" style="height:100%;justify-content:center"><div class="empty-icon">🎧</div><p>Configura una nueva búsqueda</p></div>'; }
+  renderLtSavedTopics();
+  toast('Búsqueda eliminada');
+}
+
+function loadTopic(id) {
+  const t = lt_topics.find(x=>x.id===id);
+  if (!t) return;
+  lt_active = id;
+  renderLtSavedTopics();
+  if (t.results) renderListeningResults(t.results, t);
+  else { document.getElementById('lt-results').innerHTML = '<div class="empty-state"><div class="empty-icon">🔄</div><p>Re-ejecuta la búsqueda para ver resultados</p></div>'; }
+}
+
+async function runListeningScan() {
+  const name     = document.getElementById('lt-name').value.trim() || 'Búsqueda sin nombre';
+  const from     = document.getElementById('lt-from').value;
+  const to       = document.getElementById('lt-to').value;
+  const lang     = document.getElementById('lt-lang').value;
+
+  if (!lt_keywords.length) { toast('Añade al menos una palabra clave', 'error'); return; }
+  if (!lt_sources.length)  { toast('Selecciona al menos una fuente', 'error'); return; }
+
+  const btn = document.getElementById('lt-scan-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<svg width="14" height="14" class="spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Analizando...';
+
+  const socialSources  = lt_sources.filter(s => s !== 'internet');
+  const includesWeb    = lt_sources.includes('internet');
+  const sourceNames    = lt_sources.map(s => LT_SOURCES[s]?.name || s).join(', ');
+  const channelsList   = lt_channels.length ? `Canales específicos: ${lt_channels.join(', ')}.` : '';
+  const langLabel      = { any:'cualquier idioma', es:'español', ca:'catalán', en:'inglés' }[lang];
+
+  const internetNote = includesWeb
+    ? `IMPORTANTE: Esta búsqueda INCLUYE INTERNET (búsqueda web en tiempo real). Añade menciones y resultados de webs, blogs, medios de comunicación, foros y noticias sobre el tema, además de las redes sociales.`
+    : '';
+
+  const systemPrompt = `Eres un experto en social listening, brand monitoring e investigación digital, como Brandwatch o Mention. Analiza el contexto y genera un informe detallado, realista y útil. Responde SOLO con JSON válido, sin markdown.`;
+
+  const userPrompt = `Genera un informe de investigación y escucha activa para:
+- Tema: "${name}"
+- Palabras clave / hashtags: ${lt_keywords.join(', ')}
+- Fuentes: ${sourceNames}
+- ${channelsList}
+- Periodo: ${from} al ${to}
+- Idioma: ${langLabel}
+${internetNote}
+
+Devuelve este JSON exacto (rellena con datos realistas y variados, coherentes con las keywords):
+{
+  "summary": {
+    "total_mentions": 847,
+    "reach": 2340000,
+    "avg_sentiment_score": 0.62,
+    "sentiment": { "positive": 58, "neutral": 28, "negative": 14 },
+    "top_platform": "instagram",
+    "volume_trend": "creciente",
+    "period_days": 30,
+    "web_results_count": ${includesWeb ? 142 : 0}
+  },
+  "volume_daily": [12,18,9,24,31,28,15,22,40,38,45,29,33,41,37,52,48,43,61,55,49,38,42,58,63,70,55,48,52,60],
+  "mentions": [
+    {
+      "platform": "instagram",
+      "source_type": "social",
+      "author": "@chef_barcelona",
+      "author_followers": 42000,
+      "content": "extracto realista del contenido relacionado con ${lt_keywords[0] || 'el tema'}, máx 140 chars",
+      "date": "${to}",
+      "sentiment": "positive",
+      "engagement": { "likes": 1240, "comments": 87, "shares": 34 },
+      "url": "#",
+      "verified": true
+    },
+    {
+      "platform": "x",
+      "source_type": "social",
+      "author": "@gastronomy_es",
+      "author_followers": 8900,
+      "content": "otro extracto realista diferente sobre ${lt_keywords[0] || 'el tema'}",
+      "date": "${from}",
+      "sentiment": "neutral",
+      "engagement": { "likes": 340, "comments": 12, "shares": 89 },
+      "url": "#",
+      "verified": false
+    },
+    ${includesWeb ? `{
+      "platform": "internet",
+      "source_type": "web",
+      "author": "Nombre del medio o blog",
+      "author_followers": 0,
+      "content": "Extracto de artículo web o blog relevante sobre ${lt_keywords[0] || 'el tema'}, con datos o análisis",
+      "date": "${to}",
+      "sentiment": "positive",
+      "engagement": { "likes": 0, "comments": 45, "shares": 230 },
+      "url": "https://ejemplo.com/articulo-relevante",
+      "verified": true,
+      "web_domain": "ejemplo.com"
+    },
+    {
+      "platform": "internet",
+      "source_type": "web",
+      "author": "Otro medio digital",
+      "author_followers": 0,
+      "content": "Otro extracto de noticia o foro sobre ${lt_keywords[0] || 'el tema'}",
+      "date": "${from}",
+      "sentiment": "neutral",
+      "engagement": { "likes": 0, "comments": 12, "shares": 67 },
+      "url": "https://otro-ejemplo.com/noticia",
+      "verified": false,
+      "web_domain": "otro-ejemplo.com"
+    },` : ''}
+    {
+      "platform": "facebook",
+      "source_type": "social",
+      "author": "Grupo relevante",
+      "author_followers": 156000,
+      "content": "extracto de post de facebook sobre ${lt_keywords[0] || 'el tema'}",
+      "date": "${from}",
+      "sentiment": "negative",
+      "engagement": { "likes": 78, "comments": 234, "shares": 12 },
+      "url": "#",
+      "verified": false
+    },
+    {
+      "platform": "linkedin",
+      "source_type": "social",
+      "author": "Nombre Apellido",
+      "author_followers": 3200,
+      "content": "contenido profesional de linkedin sobre ${lt_keywords[0] || 'el tema'}",
+      "date": "${from}",
+      "sentiment": "positive",
+      "engagement": { "likes": 412, "comments": 28, "shares": 67 },
+      "url": "#",
+      "verified": false
+    }
+  ],
+  "trending_keywords": [
+    { "keyword": "#keyword1_relacionado", "count": 234, "trend": "up",     "volume": [10,15,22,30,35] },
+    { "keyword": "#keyword2_relacionado", "count": 187, "trend": "up",     "volume": [8,12,18,22,28] },
+    { "keyword": "#keyword3_relacionado", "count": 143, "trend": "stable", "volume": [20,19,21,20,22] },
+    { "keyword": "#keyword4_relacionado", "count": 98,  "trend": "down",   "volume": [30,25,20,15,12] },
+    { "keyword": "#keyword5_relacionado", "count": 76,  "trend": "up",     "volume": [5,8,12,18,24] }
+  ],
+  "top_influencers": [
+    { "platform": "instagram", "handle": "@influencer1", "followers": 280000, "mentions": 12, "avg_engagement": 4.8, "sentiment": "positive" },
+    { "platform": "x",         "handle": "@influencer2", "followers": 95000,  "mentions": 8,  "avg_engagement": 3.2, "sentiment": "neutral" },
+    { "platform": "linkedin",  "handle": "Nombre Apellido", "followers": 45000, "mentions": 6, "avg_engagement": 6.1, "sentiment": "positive" }
+  ],
+  ${includesWeb ? `"web_highlights": [
+    { "title": "Titular de artículo web relevante sobre ${lt_keywords[0] || 'el tema'}", "domain": "ejemplo.com", "date": "${to}", "snippet": "extracto del artículo, máx 120 chars", "sentiment": "positive" },
+    { "title": "Otro artículo o noticia relevante", "domain": "otro-medio.com", "date": "${from}", "snippet": "extracto informativo", "sentiment": "neutral" },
+    { "title": "Debate en foro o comunidad online", "domain": "foro-ejemplo.com", "date": "${from}", "snippet": "resumen del debate", "sentiment": "negative" }
+  ],` : '"web_highlights": [],'}
+  "opportunities": [
+    "oportunidad concreta y accionable 1 basada en los datos de ${sourceNames}",
+    "oportunidad concreta y accionable 2",
+    "oportunidad concreta y accionable 3"
+  ],
+  "alerts": [
+    "alerta importante si la hay (o vacío)"
+  ],
+  "content_themes": [
+    { "theme": "tema narrativo 1 relevante", "percentage": 38, "sentiment": "positive" },
+    { "theme": "tema narrativo 2", "percentage": 27, "sentiment": "neutral" },
+    { "theme": "tema narrativo 3", "percentage": 21, "sentiment": "positive" },
+    { "theme": "tema narrativo 4", "percentage": 14, "sentiment": "negative" }
+  ],
+  "ai_summary": "Párrafo ejecutivo de 3-4 frases analizando qué está pasando con ${lt_keywords.join(', ')} en ${sourceNames} durante el periodo. Incluye tendencia principal, dato más relevante y recomendación accionable."
+}
+
+IMPORTANTE: adapta TODO el contenido (menciones, keywords, influencers, temas, oportunidades) al contexto real de: ${lt_keywords.join(', ')}. Hazlo coherente, específico y útil.`;
+
+  const rawText = await callAI(systemPrompt, userPrompt, null);
+
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Analizar con IA';
+
+  let data;
+  try { data = JSON.parse(rawText); }
+  catch {
+    toast('Error al procesar la respuesta de la IA', 'error');
+    return;
+  }
+
+  const topic = {
+    id: Date.now(), name, keywords: [...lt_keywords],
+    sources: [...lt_sources], channels: [...lt_channels],
+    from, to, lang, results: data, createdAt: new Date().toISOString()
+  };
+  lt_topics = lt_topics.filter(t => t.name !== name);
+  lt_topics.unshift(topic);
+  saveLtTopics();
+  lt_active = topic.id;
+  renderLtSavedTopics();
+  renderListeningResults(data, topic);
+  toast(`✅ Análisis de "${name}" completado`);
+}
+
+// ── Render results ─────────────────────────────────────────────
+function renderListeningResults(d, topic) {
+  const s = d.summary;
+  const sentColor = s.avg_sentiment_score >= 0.6 ? 'var(--success)' : s.avg_sentiment_score >= 0.4 ? 'var(--warning)' : 'var(--danger)';
+  const trendIcon = { creciente:'📈', decreciente:'📉', estable:'➡️' }[s.volume_trend] || '➡️';
+
+  const el = document.getElementById('lt-results');
+  el.innerHTML = `
+
+  <!-- ── HEADER ── -->
+  <div class="card" style="background:linear-gradient(135deg,rgba(108,99,255,0.08),rgba(236,72,153,0.04));border-color:rgba(108,99,255,0.2)">
+    <div class="flex items-center justify-between mb-16">
+      <div>
+        <div class="font-display" style="font-size:16px">${escHtml(topic.name)}</div>
+        <div class="flex items-center gap-8" style="margin-top:5px;flex-wrap:wrap">
+          <span class="text-sm text-muted">📅 ${topic.from} → ${topic.to}</span>
+          ${(topic.sources||topic.platforms||[]).map(s=>`<span title="${LT_SOURCES[s]?.name||PLATFORMS[s]?.name||s}">${LT_SOURCES[s]?.emoji||PLATFORMS[s]?.emoji||'📌'}</span>`).join('')}
+          ${(topic.channels||[]).length ? `<span class="badge badge-muted" style="font-size:10px">📺 ${topic.channels.length} canal(es)</span>` : ''}
+          <div class="listen-pulse">En vivo</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="exportListeningReport()">📤 Exportar</button>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid-4" style="gap:12px">
+      ${[
+        { icon:'💬', val: fmtNum(s.total_mentions), label:'Menciones totales', sub:trendIcon+' '+s.volume_trend },
+        { icon:'📡', val: fmtNum(s.reach),           label:'Alcance estimado', sub:'personas alcanzadas' },
+        { icon:'😊', val: Math.round(s.avg_sentiment_score*100)+'%', label:'Sentimiento positivo', sub:'índice medio', col:sentColor },
+        { icon: s.web_results_count ? '🌐' : '📊',
+          val: s.web_results_count ? fmtNum(s.web_results_count) : s.period_days+'d',
+          label: s.web_results_count ? 'Resultados web' : 'Periodo analizado',
+          sub: s.web_results_count ? 'artículos · noticias · foros' : topic.keywords.slice(0,2).join(' · ')+'...' },
+      ].map(k=>`
+      <div style="background:var(--bg-card-2);border-radius:var(--radius-md);padding:14px;text-align:center">
+        <div style="font-size:18px;margin-bottom:6px">${k.icon}</div>
+        <div style="font-family:var(--font-display);font-size:20px;font-weight:800;color:${k.col||'var(--text-primary)'}">${k.val}</div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">${k.label}</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">${k.sub}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- ── SENTIMENT + VOLUME ── -->
+  <div class="grid-2" style="gap:16px">
+
+    <!-- Sentimiento -->
+    <div class="card">
+      <div class="font-display mb-14" style="font-size:13px">😊 Análisis de sentimiento</div>
+      <div class="flex items-center gap-12 mb-12">
+        <div style="flex:1">
+          <div class="sentiment-bar mb-8">
+            <div class="sentiment-pos" style="width:${s.sentiment.positive}%"></div>
+            <div class="sentiment-neu" style="width:${s.sentiment.neutral}%"></div>
+            <div class="sentiment-neg" style="width:${s.sentiment.negative}%"></div>
+          </div>
+          <div class="flex justify-between">
+            ${[
+              ['Positivo', s.sentiment.positive, 'var(--success)'],
+              ['Neutral', s.sentiment.neutral, 'var(--warning)'],
+              ['Negativo', s.sentiment.negative, 'var(--danger)'],
+            ].map(([l,v,c])=>`
+            <div style="text-align:center">
+              <div style="font-family:var(--font-display);font-size:18px;font-weight:800;color:${c}">${v}%</div>
+              <div style="font-size:10px;color:var(--text-muted)">${l}</div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Content themes -->
+      ${(d.content_themes||[]).map(t=>`
+      <div class="review-metric">
+        <span style="font-size:11px;color:var(--text-secondary);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(t.theme)}</span>
+        <div class="review-bar-bg" style="width:80px"><div class="review-bar-fill" style="width:${t.percentage}%;background:${t.sentiment==='positive'?'var(--success)':t.sentiment==='negative'?'var(--danger)':'var(--warning)'}"></div></div>
+        <span style="font-size:11px;font-weight:700;color:var(--text-secondary);width:30px;text-align:right">${t.percentage}%</span>
+      </div>`).join('')}
+    </div>
+
+    <!-- Volume chart -->
+    <div class="card">
+      <div class="font-display mb-14" style="font-size:13px">📈 Volumen diario de menciones</div>
+      <div class="volume-sparkline mb-10">
+        ${(d.volume_daily||[]).map((v,i) => {
+          const maxV = Math.max(...(d.volume_daily||[1]));
+          const h = Math.max(4, Math.round((v/maxV)*80));
+          const isLast7 = i >= (d.volume_daily.length-7);
+          return `<div class="volume-bar" style="height:${h}px;background:${isLast7?'var(--accent)':'var(--accent-2)'};opacity:${isLast7?'1':'0.45'}"></div>`;
+        }).join('')}
+      </div>
+      <div class="flex justify-between text-sm text-muted">
+        <span>${topic.from}</span>
+        <span style="font-weight:600;color:var(--accent-2)">Pico: ${Math.max(...(d.volume_daily||[0]))} menciones/día</span>
+        <span>${topic.to}</span>
+      </div>
+
+      <!-- Source distribution -->
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+        <div class="text-sm text-muted mb-8">Distribución por fuente</div>
+        <div class="flex gap-8" style="flex-wrap:wrap">
+          ${(topic.sources||topic.platforms||[]).map((s,i)=>{
+            const pct = [38,22,18,12,6,4][i] || 3;
+            const S = LT_SOURCES[s] || PLATFORMS[s];
+            return `<div style="flex:1;text-align:center;min-width:40px">
+              <div style="font-size:16px">${S?.emoji||'📌'}</div>
+              <div style="font-size:11px;font-weight:700;color:${S?.text||'inherit'}">${pct}%</div>
+              <div style="font-size:9px;color:var(--text-muted)">${S?.name||s}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WEB HIGHLIGHTS (only if internet source selected) ── -->
+  ${(d.web_highlights||[]).length ? `
+  <div class="card" style="border-color:rgba(16,185,129,0.25)">
+    <div class="font-display mb-14" style="font-size:13px;color:#10b981">🌐 Resultados de Internet</div>
+    <div style="display:flex;flex-direction:column">
+      ${(d.web_highlights||[]).map((w,i) => `
+      <div class="trending-item" style="padding:12px 0">
+        <div class="trending-rank" style="font-size:14px">${i+1}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:13px;margin-bottom:3px">${escHtml(w.title)}</div>
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:5px">${escHtml(w.snippet)}</div>
+          <div class="flex items-center gap-8">
+            <span style="font-size:11px;color:#10b981;font-weight:600">🌐 ${escHtml(w.domain)}</span>
+            <span class="text-sm text-muted">${w.date}</span>
+            <span class="sentiment-pill ${w.sentiment==='positive'?'sp-pos':w.sentiment==='negative'?'sp-neg':'sp-neu'}" style="font-size:10px">
+              ${w.sentiment==='positive'?'😊':w.sentiment==='negative'?'😠':'😐'} ${w.sentiment}
+            </span>
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>` : ''}
+
+  <!-- ── TRENDING KEYWORDS ── -->
+  <div class="card">
+    <div class="font-display mb-14" style="font-size:13px">🔥 Keywords y hashtags trending</div>
+    <div style="display:flex;flex-direction:column">
+      ${(d.trending_keywords||[]).map((k,i)=>`
+      <div class="trending-item">
+        <div class="trending-rank">${i+1}</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13px;color:var(--accent-2)">${escHtml(k.keyword)}</div>
+          <div style="font-size:11px;color:var(--text-muted)">${fmtNum(k.count)} menciones</div>
+        </div>
+        <div class="wave-chart" style="margin:0 12px">
+          ${(k.volume||[]).map(v=>{
+            const mx = Math.max(...(k.volume||[1]));
+            return `<div class="wave-bar" style="height:${Math.max(4,Math.round((v/mx)*34))}px;background:var(--accent)"></div>`;
+          }).join('')}
+        </div>
+        <span class="badge ${k.trend==='up'?'badge-success':k.trend==='down'?'badge-danger':'badge-muted'}" style="font-size:10px">
+          ${k.trend==='up'?'↑ Subiendo':k.trend==='down'?'↓ Bajando':'→ Estable'}
+        </span>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- ── MENTIONS FEED ── -->
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="flex items-center justify-between" style="padding:16px 20px;border-bottom:1px solid var(--border)">
+      <div class="font-display" style="font-size:13px">💬 Menciones destacadas</div>
+      <div class="flex gap-6">
+        <button class="tool-btn" onclick="filterMentions('all')"   id="mf-all"  style="border-color:var(--accent);color:var(--accent-2)">Todas</button>
+        <button class="tool-btn" onclick="filterMentions('positive')" id="mf-pos">😊 Positivas</button>
+        <button class="tool-btn" onclick="filterMentions('negative')" id="mf-neg">😠 Negativas</button>
+        <button class="tool-btn" onclick="filterMentions('neutral')"  id="mf-neu">😐 Neutras</button>
+      </div>
+    </div>
+    <div id="mentions-feed">
+      ${renderMentionCards(d.mentions||[], 'all')}
+    </div>
+  </div>
+
+  <!-- ── INFLUENCERS ── -->
+  <div class="card">
+    <div class="font-display mb-14" style="font-size:13px">⭐ Top influencers que mencionan</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${(d.top_influencers||[]).map((inf,i)=>{
+        const P = PLATFORMS[inf.platform];
+        return `
+        <div class="flex items-center gap-12" style="padding:10px;background:var(--bg-card-2);border-radius:var(--radius-md)">
+          <div style="font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--text-muted);width:24px">${i+1}</div>
+          <div style="width:36px;height:36px;border-radius:10px;background:${P?.bg||'#222'};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${P?.emoji||'👤'}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;font-size:13px">${escHtml(inf.handle)}</div>
+            <div class="text-sm text-muted">${P?.name} · ${fmtNum(inf.followers)} seguidores</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div style="font-size:12px;font-weight:700;color:var(--accent-2)">${inf.mentions} menciones</div>
+            <div style="font-size:11px;color:var(--text-muted)">${inf.avg_engagement}% eng.</div>
+          </div>
+          <span class="sentiment-pill ${inf.sentiment==='positive'?'sp-pos':inf.sentiment==='negative'?'sp-neg':'sp-neu'}">
+            ${inf.sentiment==='positive'?'😊 Positivo':inf.sentiment==='negative'?'😠 Negativo':'😐 Neutral'}
+          </span>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <!-- ── OPPORTUNITIES + ALERTS ── -->
+  <div class="grid-2" style="gap:16px">
+    <div class="card" style="border-color:rgba(34,197,94,0.25)">
+      <div class="font-display mb-12" style="font-size:13px;color:var(--success)">💡 Oportunidades detectadas</div>
+      ${(d.opportunities||[]).map((o,i)=>`
+      <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+        <div style="width:22px;height:22px;border-radius:50%;background:rgba(34,197,94,0.15);color:var(--success);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0">${i+1}</div>
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">${escHtml(o)}</div>
+      </div>`).join('')}
+    </div>
+    <div class="flex flex-col gap-12">
+      ${(d.alerts||[]).filter(Boolean).length ? `
+      <div class="card" style="border-color:rgba(239,68,68,0.25)">
+        <div class="font-display mb-12" style="font-size:13px;color:var(--danger)">🚨 Alertas</div>
+        ${d.alerts.filter(Boolean).map(a=>`<div style="font-size:12px;color:var(--text-secondary);padding:8px;background:rgba(239,68,68,0.05);border-radius:var(--radius-md);line-height:1.5">⚠️ ${escHtml(a)}</div>`).join('')}
+      </div>` : ''}
+      <div class="card" style="background:linear-gradient(135deg,rgba(108,99,255,0.08),transparent)">
+        <div class="font-display mb-10" style="font-size:13px" class="ai-gradient-text">🤖 Resumen IA</div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.7">${escHtml(d.ai_summary||'')}</div>
+      </div>
+    </div>
+  </div>`;
+
+  window._lt_current_data = { data, topic };
+}
+
+function renderMentionCards(mentions, filter) {
+  const filtered = filter === 'all' ? mentions : mentions.filter(m=>m.sentiment===filter);
+  if (!filtered.length) return '<div class="empty-state" style="padding:28px"><p>No hay menciones con este filtro</p></div>';
+  return filtered.map(m => {
+    const isWeb = m.source_type === 'web' || m.platform === 'internet';
+    const S = LT_SOURCES[m.platform] || PLATFORMS[m.platform] || { emoji:'🌐', bg:'rgba(16,185,129,0.12)', border:'rgba(16,185,129,0.3)', name:'Web', text:'#10b981' };
+    const eng = m.engagement;
+    return `
+    <div class="mention-card">
+      <div style="width:36px;height:36px;border-radius:10px;background:${S.bg};border:1px solid ${S.border};display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">${S.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div class="flex items-center gap-8 mb-4">
+          <span style="font-weight:600;font-size:13px">${escHtml(m.author)}</span>
+          ${m.verified?'<span title="Verificado" style="font-size:12px">✅</span>':''}
+          ${isWeb ? `<span class="badge" style="font-size:10px;background:rgba(16,185,129,0.1);color:#10b981;border-color:rgba(16,185,129,0.25)">🌐 Web</span>` : `<span class="text-sm text-muted">${fmtNum(m.author_followers)} seg.</span>`}
+          <span class="sentiment-pill ${m.sentiment==='positive'?'sp-pos':m.sentiment==='negative'?'sp-neg':'sp-neu'}" style="margin-left:auto">
+            ${m.sentiment==='positive'?'😊':m.sentiment==='negative'?'😠':'😐'} ${m.sentiment}
+          </span>
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:8px">${escHtml(m.content)}</div>
+        <div class="flex items-center gap-12">
+          <span class="text-sm text-muted">📅 ${m.date}</span>
+          ${isWeb
+            ? `<span class="text-sm text-muted">🌐 ${escHtml(m.web_domain||'web')}</span>
+               <span class="text-sm text-muted">🔄 ${fmtNum(eng?.shares||0)} compartidos</span>`
+            : `<span class="text-sm text-muted">❤️ ${fmtNum(eng?.likes||0)}</span>
+               <span class="text-sm text-muted">💬 ${fmtNum(eng?.comments||0)}</span>
+               <span class="text-sm text-muted">🔄 ${fmtNum(eng?.shares||0)}</span>`
+          }
+          ${isWeb && m.url && m.url !== '#'
+            ? `<a href="${m.url}" target="_blank" class="tool-btn" style="font-size:10px;padding:3px 8px;margin-left:auto;text-decoration:none">🔗 Ver fuente</a>`
+            : `<button class="tool-btn" style="font-size:10px;padding:3px 8px;margin-left:auto"
+                onclick="respondToMention('${escHtml(m.author)}', '${escHtml(m.platform)}')">
+                ✏️ Responder
+              </button>`
+          }
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let _lt_filter = 'all';
+function filterMentions(filter) {
+  _lt_filter = filter;
+  ['all','pos','neg','neu'].forEach(f => {
+    const btn = document.getElementById('mf-'+f.replace('positive','pos').replace('negative','neg').replace('neutral','neu'));
+    if (btn) { btn.style.borderColor='var(--border-2)'; btn.style.color='var(--text-secondary)'; }
+  });
+  const activeMap = { all:'mf-all', positive:'mf-pos', negative:'mf-neg', neutral:'mf-neu' };
+  const activeBtn = document.getElementById(activeMap[filter]);
+  if (activeBtn) { activeBtn.style.borderColor='var(--accent)'; activeBtn.style.color='var(--accent-2)'; }
+  if (window._lt_current_data) {
+    document.getElementById('mentions-feed').innerHTML = renderMentionCards(window._lt_current_data.data.mentions||[], filter);
+  }
+}
+
+function respondToMention(author, platform) {
+  navigate('create');
+  setTimeout(() => {
+    const P = PLATFORMS[platform];
+    if (P) { selectedPlatforms = [platform]; renderPlatformSelector(); }
+    document.getElementById('post-content').value = `@${author} `;
+    document.getElementById('post-content').focus();
+    toast(`Editando respuesta para ${author} en ${P?.name||platform}`);
+  }, 150);
+}
+
+function exportListeningReport() {
+  if (!window._lt_current_data) return;
+  const { data, topic } = window._lt_current_data;
+  const report = { topic, generatedAt: new Date().toISOString(), data };
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `escucha-${topic.name.replace(/\s+/g,'-').toLowerCase()}-${topic.from}.json`;
+  a.click();
+  toast('Informe exportado ✅');
+}
+
+function fmtNum(n) {
+  if (!n) return '0';
+  if (n >= 1000000) return (n/1000000).toFixed(1)+'M';
+  if (n >= 1000)    return (n/1000).toFixed(1)+'K';
+  return String(n);
+}
+</script>
+</body>
+</html>
